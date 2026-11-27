@@ -328,6 +328,327 @@ canvas.plot { left:6px; top:30px; }
 
 footer { color:#6a6a73; font-size:12px; text-align:center; padding:4px 16px 34px; max-width:72ch; }
 footer a { color:#8c8c95; }
+/* ---------------------------------------------------------------------------
+   Stage 2: the profile editor, History, the service menu and the sheets.
+   Same rule as above -- every number is the one in the QML.
+--------------------------------------------------------------------------- */
+
+/* --- ParamSetWidget: the stepper used by every editable number (52 tall) --- */
+.psw { height:52px; border-radius:14px; background:rgba(255,255,255,.06); }
+.psw .lb { left:14px; top:0; height:52px; display:flex; align-items:center; font-size:14px;
+           color:var(--label2); white-space:nowrap; overflow:hidden; }
+.psw .st { right:8px; top:8px; height:36px; display:flex; align-items:center; gap:6px; }
+.psw .st > * { position:relative; flex:none; }
+.psw .mi, .psw .pl { width:36px; height:36px; border-radius:18px; background:rgba(255,255,255,.16);
+                     cursor:pointer; touch-action:none; }
+.psw .mi:active, .psw .pl:active { background:rgba(255,255,255,.24); }
+.psw .mi i { left:11px; top:17px; width:14px; height:2px; border-radius:1px; background:var(--label); }
+.psw .pl i { left:11px; top:17px; width:14px; height:2px; border-radius:1px; background:var(--tint); }
+.psw .pl i.v { left:17px; top:11px; width:2px; height:14px; }
+.psw .pv { min-width:78px; height:36px; border-radius:10px; padding:0 10px; cursor:pointer;
+           display:flex; align-items:baseline; justify-content:center; gap:3px; }
+.psw .pv:active { background:rgba(255,255,255,.14); }
+.psw .pv > * { position:relative; }
+.psw .pv b { font-size:17px; font-weight:600; color:var(--label); }
+.psw .pv s { text-decoration:none; font-size:12px; color:var(--label2); }
+
+/* --- the profile editor (ParamSetAuto): 1024x432 --- */
+.edback { left:20px; top:5px; width:58px; height:58px; border-radius:29px; background:var(--fill1);
+          display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.edback:active { background:var(--fill2); }
+.edback svg { position:relative; }
+.edname { left:88px; top:12px; width:332px; height:44px; border-radius:14px; background:var(--fill1);
+          border:0; outline:0; color:var(--label); font-family:var(--font); font-size:18px;
+          padding:0 40px 0 14px; }
+.edname:focus { box-shadow:inset 0 0 0 2px var(--tint); }
+.edseg { left:20px; top:66px; width:400px; height:40px; border-radius:13px; background:rgba(1,1,1,.07); }
+.edseg .cap { left:14px; top:0; height:40px; display:flex; align-items:center; font-size:12px;
+              color:var(--label2); }
+.edseg .s { top:4px; width:100px; height:32px; border-radius:9px; cursor:pointer; display:flex;
+            align-items:center; justify-content:center; font-size:14px; font-weight:500; color:var(--label2); }
+.edseg .s1 { left:196px; }
+.edseg .s2 { left:296px; }
+.edseg .s.on { font-weight:600; color:#fff; }
+.edseg .s1.on { background:var(--red); }
+.edseg .s2.on { background:var(--blue); }
+.edtot { top:114px; width:128px; height:62px; border-radius:16px; background:var(--fill1); overflow:hidden; }
+.edtot .c { left:12px; top:12px; font-size:11px; color:var(--label2); white-space:nowrap; }
+.edtot .v { left:12px; top:30px; font-size:20px; font-weight:600; color:var(--label); }
+.edtot.t1 { left:20px; }
+.edtot.t2 { left:156px; }
+.edtot.t3 { left:292px; }
+.edprev { left:20px; top:244px; width:400px; height:118px; border-radius:18px; background:var(--fill1); }
+.edprev .ph { left:14px; top:0; width:372px; height:26px; }
+.edprev .ph .t { left:0; top:0; height:26px; display:flex; align-items:center; font-size:12px;
+                 color:var(--label2); }
+.edprev .ph .lg { right:0; top:0; height:26px; display:flex; align-items:center; gap:10px; }
+.edprev .ph .lg > div { position:relative; display:flex; align-items:center; gap:4px; }
+.edprev .ph .lg i { position:relative; width:7px; height:7px; border-radius:2px; }
+.edprev .ph .lg span { position:relative; font-size:11px; color:var(--label2); }
+#edVolHolder { left:0; top:0; width:1024px; height:0; }
+.edstages { left:436px; top:10px; width:568px; height:352px; overflow-y:auto; overflow-x:hidden; }
+.edstages::-webkit-scrollbar { display:none; }
+.stagecol { position:relative; left:0; top:0; width:568px; }
+.stage { left:0; width:568px; height:226px; border-radius:18px; background:var(--fill1); }
+.stage .num { left:14px; top:12px; width:26px; height:26px; border-radius:13px; background:var(--tint);
+              display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700;
+              color:var(--onTint); }
+.stage .ti { left:50px; top:12px; height:26px; display:flex; align-items:center; font-size:16px;
+             font-weight:600; color:var(--label); }
+.stage .pill { left:366px; top:10px; width:152px; height:30px; border-radius:10px; background:rgba(1,1,1,.07);
+               display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; }
+.stage .rm { left:526px; top:10px; width:30px; height:30px; border-radius:15px; cursor:pointer;
+             display:flex; align-items:center; justify-content:center; }
+.stage .rm:active { background:rgba(255,255,255,.14); }
+.stage .rm i { position:relative; width:13px; height:2px; border-radius:1px; background:var(--red); }
+.addstage { left:0; width:568px; height:48px; border-radius:16px; background:transparent;
+            border:1.5px solid var(--sep); cursor:pointer; display:flex; align-items:center;
+            justify-content:center; font-size:15px; font-weight:600; color:var(--tint); }
+#edReturn { left:20px; top:374px; width:180px; height:48px; border-radius:16px; background:var(--fill1);
+            cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:16px;
+            font-weight:500; color:var(--label); }
+#edReturn:active, #edStop:active { background:var(--fill2); }
+#edStop { left:212px; top:374px; width:300px; height:48px; border-radius:16px; background:var(--fill1);
+          cursor:pointer; }
+#edStop .k { left:16px; top:0; height:48px; display:flex; align-items:center; font-size:14px;
+             color:var(--label2); }
+#edStop .v { left:84px; top:0; height:48px; display:flex; align-items:center; font-size:17px;
+             font-weight:600; color:var(--label); white-space:nowrap; }
+#edStop svg { right:16px; top:17px; }
+#edSave { left:744px; top:374px; width:260px; height:48px; border-radius:16px; background:var(--tint);
+          cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:17px;
+          font-weight:600; color:var(--onTint); }
+#edSave:active { background:#D09334; }
+
+/* --- History (MilkContent): 1024x432, its own darker ground --- */
+#vHist { background:#0B0A09; }
+.hback { left:18px; top:4px; width:58px; height:46px; border-radius:16px; background:var(--fill1);
+         cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.hback:active, .hexp:active { background:var(--fill2); }
+.hback svg, .hexp svg { position:relative; }
+.htitle { left:90px; top:4px; height:46px; display:flex; align-items:center; font-size:20px;
+          font-weight:600; color:var(--label); white-space:nowrap; }
+.hstamp { right:90px; top:4px; height:46px; display:flex; align-items:center; font-size:13px;
+          color:var(--label2); white-space:nowrap; }
+.hexp { left:948px; top:4px; width:58px; height:46px; border-radius:16px; background:var(--fill1);
+        cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.hlist { left:18px; top:54px; width:250px; height:366px; overflow-y:auto; overflow-x:hidden; }
+.hlist::-webkit-scrollbar { display:none; }
+.hcol { position:relative; left:0; top:0; width:250px; }
+.hrow { left:0; width:250px; height:56px; border-radius:14px; background:var(--fill1); cursor:pointer; }
+.hrow.sel { background:rgba(240,169,60,.20); box-shadow:inset 0 0 0 1px var(--tint); }
+.hrow .a { left:14px; top:9px; font-size:15px; font-weight:500; color:var(--label); }
+.hrow .b { left:14px; top:32px; font-size:11px; color:var(--label2); }
+.hreads { left:282px; top:56px; height:56px; display:flex; gap:8px; }
+.hreads > div { position:relative; flex:none; height:56px; border-radius:13px; background:var(--fill1); }
+.hreads .dot { left:14px; top:13px; width:8px; height:8px; border-radius:2px; }
+.hreads .k { left:28px; top:9px; font-size:11px; color:var(--label2); }
+.hreads .v { left:14px; top:28px; font-size:16px; font-weight:600; color:var(--label); }
+.hplate { left:282px; top:120px; width:728px; height:262px; border-radius:18px; background:rgba(1,1,1,.03); }
+.hleg { left:282px; top:390px; height:30px; display:flex; align-items:center; gap:8px; }
+.hleg > div { position:relative; flex:none; height:30px; border-radius:11px; padding:0 12px; cursor:pointer;
+              display:flex; align-items:center; gap:6px; background:rgba(1,1,1,.09); }
+.hleg > div.off { background:transparent; box-shadow:inset 0 0 0 1px rgba(1,1,1,.14); opacity:.5; }
+.hleg i { position:relative; width:9px; height:9px; border-radius:2px; }
+.hleg span { position:relative; font-size:13px; color:var(--label); white-space:nowrap; }
+.hleg .hint { background:none; box-shadow:none; opacity:1; cursor:default; padding:0; }
+.hleg .hint span { font-size:12px; color:var(--label2); }
+#vHist.exp .hlist { display:none; }
+#vHist.exp .hreads, #vHist.exp .hleg { left:18px; }
+#vHist.exp .hplate { left:18px; width:988px; }
+
+/* --- the service menu (MenuContent): 1024x540 under the title bar --- */
+#ovMenu { left:0; top:60px; width:1024px; height:540px; background:var(--bg); z-index:50; display:none; }
+#ovMenu.on { display:block; }
+.mnback { left:24px; top:14px; width:44px; height:44px; border-radius:22px; background:var(--fill1);
+          cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.mnback:active { background:var(--fill2); }
+.mnback svg { position:relative; }
+.mntitle { left:80px; top:14px; height:44px; display:flex; align-items:center; font-size:22px;
+           font-weight:600; color:var(--label); }
+.mngrid { left:24px; top:66px; width:976px; height:458px; }
+.mntile { width:232px; height:126px; border-radius:22px; background:var(--fill1); cursor:pointer;
+          transition:transform .1s, background .1s; }
+.mntile:active { background:rgba(255,255,255,.10); transform:scale(.97); }
+.mntile .tok { left:18px; top:18px; width:48px; height:48px; border-radius:24px;
+               background:rgba(255,255,255,.06); display:flex; align-items:center; justify-content:center; }
+.mntile .tok img { position:relative; width:26px; height:26px; object-fit:contain; }
+.mntile .lb { left:18px; right:18px; bottom:22px; font-size:17px; font-weight:500; color:var(--label);
+              line-height:1.2; }
+.mnpane { left:24px; top:66px; width:976px; height:458px; display:none; }
+#ovMenu.deep .mngrid { display:none; }
+#ovMenu.deep .mnpane { display:block; }
+.mnrow { left:0; width:976px; height:56px; border-radius:14px; background:var(--fill1); }
+.mnrow .k { left:16px; top:0; height:56px; display:flex; align-items:center; font-size:14px;
+            color:var(--label2); }
+.mnrow .v { right:16px; top:0; height:56px; display:flex; align-items:center; font-size:16px;
+            font-weight:600; color:var(--label); }
+.mnnote { left:0; right:0; top:0; font-size:13px; color:var(--label2); line-height:1.4; }
+
+/* --- the sheets --- */
+.ov { left:0; top:0; width:1024px; height:600px; z-index:60; display:none; }
+.ov.on { display:block; }
+.ov .scrim { left:0; top:0; width:1024px; height:600px; background:rgba(0,0,0,.62); }
+.sh { border-radius:24px; background:#1A1715; border:1px solid rgba(255,255,255,.08); }
+.sh .ttl { left:18px; top:18px; height:40px; display:flex; align-items:center; font-size:22px;
+           font-weight:600; color:var(--label); }
+.sh .sub2 { left:18px; top:44px; font-size:12px; color:var(--label2); }
+.shbtn { height:40px; border-radius:13px; background:var(--fill1); cursor:pointer; display:flex;
+         align-items:center; justify-content:center; font-size:16px; font-weight:500; color:var(--label); }
+.shbtn:active { background:rgba(255,255,255,.16); }
+.shbtn.pri { background:var(--tint); color:var(--onTint); font-weight:600; }
+.shbtn.pri:active { background:#D8952F; }
+.shbtn.dim { opacity:.35; }
+
+/* Temperature sheet */
+#tpCard { left:182px; top:48px; width:660px; height:504px; border-radius:26px; background:#171413; }
+#tpCard .ttl2 { left:30px; top:24px; font-size:22px; font-weight:600; color:var(--label); }
+.tprow { left:30px; width:600px; height:92px; border-radius:18px; background:var(--fill1); }
+.tprow.hl { box-shadow:inset 0 0 0 1.5px var(--tint); }
+.tprow .cap { left:18px; top:28px; font-size:16px; font-weight:500; color:var(--label); }
+.tprow .sub { left:18px; top:50px; font-size:12px; color:var(--label2); }
+.tprow .stp { right:14px; top:24px; height:44px; display:flex; align-items:center; gap:8px; }
+.tprow .stp > * { position:relative; flex:none; }
+.tprow .mi, .tprow .pl { width:44px; height:44px; border-radius:22px; background:rgba(255,255,255,.16);
+                         cursor:pointer; touch-action:none; }
+.tprow .mi:active, .tprow .pl:active { background:rgba(255,255,255,.24); }
+.tprow .mi i { left:14px; top:21px; width:16px; height:2px; border-radius:1px; background:var(--label); }
+.tprow .pl i { left:14px; top:21px; width:16px; height:2px; border-radius:1px; background:var(--tint); }
+.tprow .pl i.v { left:21px; top:14px; width:2px; height:16px; }
+.tprow .vl { width:96px; height:44px; display:flex; align-items:center; justify-content:center;
+             font-size:24px; font-weight:600; color:var(--label); }
+.tphold { left:226px; top:27px; width:144px; height:38px; border-radius:19px;
+          background:rgba(255,255,255,.08); cursor:pointer; display:flex; align-items:center;
+          justify-content:center; font-size:13px; font-weight:500; color:var(--label2); }
+.tphold.on { background:rgba(240,169,60,.18); color:var(--tint); }
+.tpsw { left:30px; width:600px; height:64px; border-radius:18px; background:var(--fill1); }
+.tpsw .t { left:18px; top:0; height:64px; display:flex; align-items:center; font-size:16px;
+           font-weight:500; color:var(--label); }
+.tpsw .s { left:18px; bottom:9px; font-size:11px; color:var(--label2); }
+.csw { right:18px; top:16px; width:52px; height:32px; border-radius:16px; background:rgba(255,255,255,.16);
+       cursor:pointer; transition:background .18s; }
+.csw.on { background:var(--green); }
+.csw i { left:3px; top:3px; width:26px; height:26px; border-radius:13px; background:#fff;
+         transition:left .18s cubic-bezier(.33,1,.68,1); }
+.csw.on i { left:23px; }
+#tpCancel { left:30px; top:430px; width:294px; height:52px; border-radius:18px; font-weight:500; }
+#tpSave { left:336px; top:430px; width:294px; height:52px; border-radius:18px; font-size:17px; }
+
+/* Scale panel */
+#scCard { left:222px; top:175px; width:580px; height:250px; }
+#scClose { left:466px; top:18px; width:96px; height:40px; }
+.scstat { left:18px; top:72px; width:544px; height:92px; border-radius:18px; background:var(--fill1); }
+.scbadge { left:18px; top:18px; width:56px; height:56px; border-radius:16px; background:rgba(255,255,255,.06); }
+.scbadge canvas { left:13px; top:17px; width:30px; height:22px; }
+.scdot { left:45px; top:-3px; width:14px; height:14px; border-radius:7px; border:2px solid #1A1715;
+         background:rgba(255,255,255,.28); }
+.scdot.on { background:var(--scaleGreen); }
+.scdot.srch { background:var(--tint); animation:scpulse 1.2s infinite linear; }
+@keyframes scpulse { 0%{opacity:1} 50%{opacity:.3} 100%{opacity:1} }
+.schead { left:90px; top:14px; font-size:20px; font-weight:600; color:var(--label); }
+.scdet { left:90px; right:18px; top:42px; font-size:13px; color:var(--label2); line-height:1.3; }
+.sctile { top:178px; width:176px; height:66px; border-radius:16px; background:var(--fill1); }
+.sctile .k { left:14px; top:14px; font-size:12px; color:var(--label2); }
+.sctile .v { left:14px; top:32px; font-size:22px; font-weight:600; color:var(--label); }
+#scT1 { left:18px; } #scT2 { left:202px; } #scT3 { left:386px; }
+#scGo { left:18px; width:266px; height:54px; border-radius:16px; font-size:17px; }
+#scOff { left:296px; width:266px; height:54px; border-radius:16px; font-size:17px; }
+
+/* Stop-by sheet */
+#sbCard { left:222px; top:185px; width:580px; height:230px; }
+#sbCard .ttl3 { left:16px; top:18px; font-size:20px; font-weight:600; color:var(--label); }
+#sbCard .sub3 { left:16px; top:42px; font-size:12px; color:var(--label2); }
+#sbDone { left:468px; top:16px; width:96px; height:40px; border-radius:13px; }
+#sbSeg { left:16px; top:68px; width:548px; height:46px; border-radius:14px; background:rgba(255,255,255,.07); }
+#sbSeg .s { top:4px; width:180px; height:38px; border-radius:11px; cursor:pointer; display:flex;
+            align-items:center; justify-content:center; font-size:15px; font-weight:500; color:var(--label2); }
+#sbSeg .s.on { background:var(--tint); color:var(--onTint); font-weight:600; }
+#sbSeg .s.dim { opacity:.4; }
+#sbSeg .s.on.dim { background:rgba(255,255,255,.16); color:var(--label2); }
+#sbStat { left:16px; top:124px; height:18px; display:flex; align-items:center; gap:8px; }
+#sbStat > * { position:relative; flex:none; }
+#sbStat i { width:8px; height:8px; border-radius:4px; background:rgba(255,255,255,.25); }
+#sbStat i.on { background:var(--scaleGreen); }
+#sbStat span { font-size:13px; color:var(--label2); white-space:nowrap; }
+.sbrow { left:16px; width:548px; height:62px; border-radius:16px; background:var(--fill1); }
+.sbrow .lb { left:16px; top:0; height:62px; display:flex; align-items:center; font-size:15px;
+             color:var(--label2); }
+.sbrow .vrow2 { left:16px; top:0; height:62px; display:flex; align-items:baseline; gap:14px; }
+.sbrow .vrow2 > * { position:relative; }
+.sbrow .vrow2 b { font-size:24px; font-weight:600; color:var(--label); }
+.sbrow .vrow2 s { text-decoration:none; font-size:13px; color:var(--label2); }
+.sbrow .stp { right:8px; top:8px; height:46px; display:flex; align-items:center; gap:8px; }
+.sbrow .stp > * { position:relative; flex:none; }
+.sbrow .mi, .sbrow .pl { width:52px; height:46px; border-radius:14px; background:rgba(255,255,255,.12);
+                         cursor:pointer; touch-action:none; }
+.sbrow .mi:active, .sbrow .pl:active { background:rgba(255,255,255,.24); }
+.sbrow .mi i { left:18px; top:22px; width:16px; height:2px; border-radius:1px; background:var(--label); }
+.sbrow .pl i { left:18px; top:22px; width:16px; height:2px; border-radius:1px; background:var(--tint); }
+.sbrow .pl i.v { left:25px; top:15px; width:2px; height:16px; }
+.sbrow .vv { width:120px; height:46px; display:flex; align-items:baseline; justify-content:center; gap:4px; }
+.sbrow .vv > * { position:relative; }
+.sbrow .vv b { font-size:24px; font-weight:600; color:var(--label); }
+.sbrow .vv s { text-decoration:none; font-size:13px; color:var(--label2); }
+.sbdim { opacity:.4; }
+#sbTarget { right:32px; font-size:15px; font-weight:600; color:var(--scaleGreen); }
+#sbNote { left:16px; right:16px; font-size:12px; color:var(--label2); line-height:1.35; }
+
+/* alarms, language, tank, confirm, keypad */
+#alCard { left:222px; top:177px; width:580px; height:246px; }
+#alClose { left:466px; top:18px; width:96px; height:40px; }
+.alrow { left:18px; width:544px; height:72px; border-radius:18px; background:var(--fill1); }
+.alrow img { left:18px; top:22px; width:28px; height:28px; object-fit:contain; }
+.alrow .h { left:62px; top:16px; font-size:16px; font-weight:600; color:var(--label); }
+.alrow .d { left:62px; right:18px; top:40px; font-size:13px; color:var(--label2); }
+#lgCard { left:302px; top:130px; width:420px; height:340px; }
+#lgClose { left:306px; top:18px; width:96px; height:40px; }
+.lgrow { left:18px; width:384px; height:56px; border-radius:16px; background:var(--fill1); cursor:pointer;
+         display:flex; align-items:center; padding-left:18px; font-size:16px; font-weight:500;
+         color:var(--label); }
+.lgrow.on { background:rgba(240,169,60,.18); color:var(--tint); font-weight:600;
+            box-shadow:inset 0 0 0 1px rgba(240,169,60,.5); }
+#tkCard { left:272px; top:180px; width:480px; height:240px; }
+#tkCard .big { left:18px; top:58px; font-size:40px; font-weight:600; color:var(--label); }
+#tkCard .sub4 { left:18px; top:112px; font-size:13px; color:var(--label2); }
+#tkBar { left:18px; top:142px; width:444px; height:10px; border-radius:5px; background:rgba(255,255,255,.1); }
+#tkBar i { left:0; top:0; height:10px; border-radius:5px; background:var(--water); transition:width .3s; }
+#tkFill { left:18px; top:170px; width:214px; height:52px; border-radius:16px; font-size:17px; }
+#tkClose { left:248px; top:170px; width:214px; height:52px; border-radius:16px; font-size:17px; }
+#cqCard { left:272px; top:200px; width:480px; height:200px; }
+#cqCard .ttl4 { left:18px; top:22px; font-size:20px; font-weight:600; color:var(--label); }
+#cqCard .sub5 { left:18px; right:18px; top:54px; font-size:13px; color:var(--label2); line-height:1.35; }
+#cqCancel { left:18px; top:122px; width:214px; height:52px; border-radius:16px; font-size:17px; }
+#cqOk { left:248px; top:122px; width:214px; height:52px; border-radius:16px; font-size:17px;
+        background:var(--red); color:var(--onTint); font-weight:600; }
+#cqOk:active { background:#E04450; }
+#kpCard { left:347px; top:74px; width:330px; height:452px; border-radius:24px; background:#171413; }
+#kpCard .ti { left:22px; top:18px; font-size:15px; font-weight:600; color:var(--label); }
+#kpCard .rg { left:22px; top:40px; font-size:12px; color:var(--label2); }
+#kpDisp { left:18px; top:68px; width:294px; height:56px; border-radius:14px; background:rgba(255,255,255,.06);
+          display:flex; align-items:center; justify-content:flex-end; padding-right:16px; font-size:28px;
+          font-weight:600; color:var(--label); }
+#kpDisp.ph { color:var(--label3); }
+#kpGrid { left:19px; top:136px; width:292px; height:224px; }
+#kpGrid .k { width:92px; height:50px; border-radius:14px; background:rgba(255,255,255,.06); cursor:pointer;
+             display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:600;
+             color:var(--label); }
+#kpGrid .k:active { background:rgba(255,255,255,.16); }
+#kpGrid .k svg { position:relative; }
+#kpCancel { left:15px; top:372px; width:146px; height:50px; border-radius:14px; }
+#kpOk { left:169px; top:372px; width:146px; height:50px; border-radius:14px; font-size:16px; }
+#toast { left:0; right:0; top:66px; height:40px; z-index:70; display:none; justify-content:center; }
+#toast.on { display:flex; }
+#toast div { position:relative; height:40px; border-radius:20px; background:#26211E;
+             border:1px solid rgba(143,217,143,.45); padding:0 24px; display:flex; align-items:center;
+             font-size:15px; font-weight:600; color:#8FD98F; }
+
+/* swipe a profile row to the left to delete it */
+.prow .del { right:0; top:0; width:68px; height:68px; border-radius:18px; background:var(--red);
+             cursor:pointer; opacity:0; display:flex; align-items:center; justify-content:center;
+             font-size:13px; font-weight:600; color:var(--onTint); transition:opacity .14s; }
+.prow.open .del { opacity:1; }
+.pcard { transition:background .14s, transform .2s cubic-bezier(.33,1,.68,1); }
+.prow.open .pcard { transform:translateX(-76px); }
 </style>
 </head>
 <body>
@@ -350,9 +671,9 @@ footer a { color:#8c8c95; }
         <div class="tank">
           <div class="tankglyph">
             <div class="cap"></div>
-            <div class="body"><div class="fill" style="height:13px"></div></div>
+            <div class="body"><div class="fill" id="tankfill" style="height:13px"></div></div>
           </div>
-          <div class="tankpct">100%</div>
+          <div class="tankpct" id="tankpct">100%</div>
         </div>
       </div>
       <div class="tright">
@@ -361,9 +682,9 @@ footer a { color:#8c8c95; }
           <div class="scalepip" id="scalepip"></div>
           <div class="scalelabel" id="scalelabel">Scale</div>
         </div>
-        <div class="btn44"><img src="icon/info.svg" alt=""><div class="badge">2</div></div>
+        <div class="btn44"><img src="icon/info.svg" alt=""><div class="badge" id="bellbadge">2</div></div>
         <div class="tempchip"><div class="cap">Brew Temp</div><div class="val" id="brewval">93.0°</div></div>
-        <div class="tempchip"><div class="cap">Steam</div><div class="val">124.0°</div></div>
+        <div class="tempchip"><div class="cap">Steam</div><div class="val" id="steamval">124.0°</div></div>
         <div class="burger"><div><i></i><i></i><i></i></div></div>
       </div>
     </div>
@@ -395,7 +716,7 @@ footer a { color:#8c8c95; }
             <div class="metric m2"><div class="cap">Time</div>
               <div class="vrow"><div class="val" id="mTime">28</div><div class="unit">s</div></div></div>
             <div class="stopcard">
-              <div class="cap">Stop by</div><div class="val" style="left:14px;top:28px">Volume</div>
+              <div class="cap" id="proStopCap">Stop by</div><div class="val" id="proStopVal" style="left:14px;top:28px">Volume</div>
               <svg style="right:16px;top:26px" width="8" height="14" viewBox="0 0 8 14" fill="none">
                 <path d="M1 1 L7 7 L1 13" stroke="#8F8A84" stroke-width="2" stroke-linecap="round"
                       stroke-linejoin="round"/></svg>
@@ -468,7 +789,7 @@ footer a { color:#8c8c95; }
                   stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
         <div class="mtitle" id="mtitle"></div>
-        <div class="stopchip"><div class="k">Stop</div><div class="v">Off</div>
+        <div class="stopchip" id="manStop"><div class="k">Stop</div><div class="v" id="manStopVal">Off</div>
           <svg width="8" height="14" viewBox="0 0 8 14" fill="none">
             <path d="M1 1 L7 7 L1 13" stroke="#8F8A84" stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round"/></svg>
@@ -510,6 +831,68 @@ footer a { color:#8c8c95; }
           <div class="handle" id="handle"><i></i><i></i></div>
         </div>
       </div>
+
+      <!-- ---------- profile editor (ParamSetAuto) ---------- -->
+      <div class="view" id="vEdit">
+        <div class="edback" id="edBackTop">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none">
+            <path d="M10 5 L4 11 L10 17 M4 11 H16 a4 4 0 0 1 4 4 v2" stroke="#F5F1EC" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <input class="edname" id="edName" maxlength="18" spellcheck="false">
+        <div class="edseg">
+          <div class="cap">Data Source</div>
+          <div class="s s1" id="edFlow">Flow</div>
+          <div class="s s2 on" id="edPres">Pres</div>
+        </div>
+        <div class="edtot t1"><div class="c">Total Water Volume</div><div class="v" id="edTotVol">36 mL</div></div>
+        <div class="edtot t2"><div class="c">Steps</div><div class="v" id="edTotSteps">2</div></div>
+        <div class="edtot t3"><div class="c">Time</div><div class="v" id="edTotTime">28 s</div></div>
+        <div id="edVolHolder"></div>
+        <div class="edprev">
+          <div class="ph">
+            <div class="t">Preview</div>
+            <div class="lg">
+              <div><i style="background:#3E8BFF"></i><span>Pres</span></div>
+              <div><i style="background:#FF4F5A"></i><span>Flow</span></div>
+              <div><i style="background:#C6CEDC"></i><span>Temp</span></div>
+            </div>
+          </div>
+          <canvas class="plot" id="plotPrev" style="left:6px;top:26px;width:388px;height:86px"></canvas>
+        </div>
+        <div class="edstages" id="edStages"><div class="stagecol" id="stagecol"></div></div>
+        <div id="edReturn">Return</div>
+        <div id="edStop">
+          <div class="k">Stop by</div>
+          <div class="v" id="edStopVal">Volume</div>
+          <svg width="8" height="14" viewBox="0 0 8 14" fill="none">
+            <path d="M1 1 L7 7 L1 13" stroke="#8F8A84" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round"/></svg>
+        </div>
+        <div id="edSave">Save</div>
+      </div>
+
+      <!-- ---------- History (MilkContent) ---------- -->
+      <div class="view" id="vHist">
+        <div class="hback" id="hBack">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M15 5 L8 12 L15 19" stroke="#F5F1EC" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round"/></svg>
+        </div>
+        <div class="htitle" id="hTitle">Espresso&nbsp;&nbsp;&nbsp;Shot 7</div>
+        <div class="hstamp" id="hStamp">2026/09/12&nbsp;&nbsp;18:21</div>
+        <div class="hexp" id="hExp">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 10 V4 H10 M20 14 V20 H14 M4 4 L10 10 M20 20 L14 14" stroke="#F5F1EC"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="hlist" id="hList"><div class="hcol" id="hCol"></div></div>
+        <div class="hreads" id="hReads"></div>
+        <div class="hplate">
+          <canvas class="plot" id="plotHist" style="left:8px;top:8px;width:712px;height:246px"></canvas>
+        </div>
+        <div class="hleg" id="hLeg"></div>
+      </div>
     </div>
 
     <div class="dock">
@@ -544,6 +927,190 @@ footer a { color:#8c8c95; }
         </div>
       </div>
     </div>
+
+    <!-- ---------- the service menu ---------- -->
+    <div id="ovMenu">
+      <div class="mnback" id="mnBack">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M15 5 L8 12 L15 19" stroke="#F5F1EC" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round"/></svg>
+      </div>
+      <div class="mntitle" id="mnTitle">Service Menu</div>
+      <div class="mngrid" id="mnGrid"></div>
+      <div class="mnpane" id="mnPane"></div>
+    </div>
+
+    <!-- ---------- Temperature sheet ---------- -->
+    <div class="ov" id="ovTemp">
+      <div class="scrim" data-close="ovTemp"></div>
+      <div id="tpCard">
+        <div class="ttl2">Temperature</div>
+        <div class="tprow" id="tpBrew" style="top:70px">
+          <div class="cap">Brew Temp</div>
+          <div class="sub" id="tpBrewSub">Current&nbsp;&nbsp;92.4 °C</div>
+          <div class="tphold" id="tpHold">Hold in shot: Off</div>
+          <div class="stp">
+            <div class="mi" id="tpBrewDn"><i></i></div>
+            <div class="vl" id="tpBrewVal">93 °C</div>
+            <div class="pl" id="tpBrewUp"><i></i><i class="v"></i></div>
+          </div>
+        </div>
+        <div class="tprow" id="tpSteam" style="top:172px">
+          <div class="cap">Steam Boiler Temperature</div>
+          <div class="sub" id="tpSteamSub">Current&nbsp;&nbsp;124.0 °C</div>
+          <div class="stp">
+            <div class="mi" id="tpSteamDn"><i></i></div>
+            <div class="vl" id="tpSteamVal">125 °C</div>
+            <div class="pl" id="tpSteamUp"><i></i><i class="v"></i></div>
+          </div>
+        </div>
+        <div class="tpsw" style="top:274px">
+          <div class="t">Steam Enable</div>
+          <div class="s">Function Switch</div>
+          <div class="csw on" id="tpSteamSw"><i></i></div>
+        </div>
+        <div class="tpsw" style="top:348px">
+          <div class="t">Heat Preserve Setting</div>
+          <div class="csw" id="tpKeepSw"><i></i></div>
+        </div>
+        <div class="shbtn" id="tpCancel">Cancel</div>
+        <div class="shbtn pri" id="tpSave">Save</div>
+      </div>
+    </div>
+
+    <!-- ---------- Scale panel (CoffeeMaking) ---------- -->
+    <div class="ov" id="ovScale">
+      <div class="scrim" data-close="ovScale"></div>
+      <div class="sh" id="scCard">
+        <div class="ttl">Scale</div>
+        <div class="shbtn" id="scClose">Close</div>
+        <div class="scstat">
+          <div class="scbadge">
+            <canvas id="scGlyph" width="60" height="44"></canvas>
+            <div class="scdot" id="scDot"></div>
+          </div>
+          <div class="schead" id="scHead">Disconnected</div>
+          <div class="scdet" id="scDet">Press Connect to link the scale again.</div>
+        </div>
+        <div class="sctile" id="scT1"><div class="k">Weight</div><div class="v" id="scW">0.0 g</div></div>
+        <div class="sctile" id="scT2"><div class="k">Flow</div><div class="v" id="scF">0.0 g/s</div></div>
+        <div class="sctile" id="scT3"><div class="k">Battery</div><div class="v" id="scB">82 %</div></div>
+        <div class="shbtn pri" id="scGo">Connect</div>
+        <div class="shbtn" id="scOff">Disconnect</div>
+      </div>
+    </div>
+
+    <!-- ---------- Stop-by sheet (MilkMaking) ---------- -->
+    <div class="ov" id="ovStop">
+      <div class="scrim" data-close="ovStop"></div>
+      <div class="sh" id="sbCard">
+        <div class="ttl3">Stop the shot by</div>
+        <div class="sub3" id="sbSub">Espresso</div>
+        <div class="shbtn pri" id="sbDone">Done</div>
+        <div id="sbSeg">
+          <div class="s" id="sbS0" style="left:4px">Volume</div>
+          <div class="s" id="sbS1" style="left:184px">Weight</div>
+          <div class="s" id="sbS2" style="left:364px">Ratio</div>
+        </div>
+        <div id="sbStat"><i id="sbDot"></i><span id="sbStatT">Connect the scale to stop by weight or ratio</span></div>
+        <div class="sbrow" id="sbVol" style="top:152px">
+          <div class="vrow2"><b id="sbVolV">36 mL</b><s id="sbVolT">The machine stops at the profile's volume.</s></div>
+        </div>
+        <div class="sbrow" id="sbW" style="top:152px">
+          <div class="lb">Target weight</div>
+          <div class="stp">
+            <div class="mi" data-sb="w-"><i></i></div>
+            <div class="vv"><b id="sbWV">36.0</b><s>g</s></div>
+            <div class="pl" data-sb="w+"><i></i><i class="v"></i></div>
+          </div>
+        </div>
+        <div class="sbrow" id="sbD" style="top:152px">
+          <div class="lb">Dose</div>
+          <div class="stp">
+            <div class="mi" data-sb="d-"><i></i></div>
+            <div class="vv"><b id="sbDV">18.0</b><s>g</s></div>
+            <div class="pl" data-sb="d+"><i></i><i class="v"></i></div>
+          </div>
+        </div>
+        <div class="sbrow" id="sbR" style="top:222px">
+          <div class="lb">Ratio</div>
+          <div class="stp">
+            <div class="mi" data-sb="r-"><i></i></div>
+            <div class="vv"><b id="sbRV">1 : 2.0</b></div>
+            <div class="pl" data-sb="r+"><i></i><i class="v"></i></div>
+          </div>
+        </div>
+        <div id="sbTarget" style="top:292px">Target&nbsp;&nbsp;36.0 g</div>
+        <div id="sbNote" style="top:322px"></div>
+      </div>
+    </div>
+
+    <!-- ---------- alarms, language, water tank, confirm, keypad ---------- -->
+    <div class="ov" id="ovAlarm">
+      <div class="scrim" data-close="ovAlarm"></div>
+      <div class="sh" id="alCard">
+        <div class="ttl">Alarms</div>
+        <div class="shbtn" id="alClose">Close</div>
+        <div class="alrow" style="top:72px">
+          <img src="icon/warn.svg" alt="">
+          <div class="h">Water tank low</div>
+          <div class="d">Refill the tank; the machine will not pour below 10%.</div>
+        </div>
+        <div class="alrow" style="top:154px">
+          <img src="icon/info.svg" alt="">
+          <div class="h">Descaling due</div>
+          <div class="d">120 L since the last descale. Run Descaling from the service menu.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ov" id="ovLang">
+      <div class="scrim" data-close="ovLang"></div>
+      <div class="sh" id="lgCard">
+        <div class="ttl">Language</div>
+        <div class="shbtn" id="lgClose">Close</div>
+        <div class="lgrow on" style="top:70px" data-lang="English">English</div>
+        <div class="lgrow" style="top:134px" data-lang="Deutsch">Deutsch</div>
+        <div class="lgrow" style="top:198px" data-lang="Italiano">Italiano</div>
+        <div class="lgrow" style="top:262px" data-lang="简体中文">简体中文</div>
+      </div>
+    </div>
+
+    <div class="ov" id="ovTank">
+      <div class="scrim" data-close="ovTank"></div>
+      <div class="sh" id="tkCard">
+        <div class="ttl">Water tank</div>
+        <div class="big" id="tkBig">100%</div>
+        <div class="sub4" id="tkSub">2.1 L of 2.1 L</div>
+        <div id="tkBar"><i id="tkFillBar" style="width:100%"></i></div>
+        <div class="shbtn pri" id="tkFill">Tank refilled</div>
+        <div class="shbtn" id="tkClose">Close</div>
+      </div>
+    </div>
+
+    <div class="ov" id="ovConfirm">
+      <div class="scrim" data-close="ovConfirm"></div>
+      <div class="sh" id="cqCard">
+        <div class="ttl4">Confirm delete</div>
+        <div class="sub5" id="cqSub">Delete this profile?</div>
+        <div class="shbtn" id="cqCancel">Cancel</div>
+        <div class="shbtn" id="cqOk">Delete</div>
+      </div>
+    </div>
+
+    <div class="ov" id="ovPad">
+      <div class="scrim" data-close="ovPad"></div>
+      <div id="kpCard">
+        <div class="ti" id="kpTi">Time</div>
+        <div class="rg" id="kpRg">1 – 60 s</div>
+        <div id="kpDisp">0</div>
+        <div id="kpGrid"></div>
+        <div class="shbtn" id="kpCancel">Cancel</div>
+        <div class="shbtn pri" id="kpOk">OK</div>
+      </div>
+    </div>
+
+    <div id="toast"><div id="toastText">Saved Successfully</div></div>
 
   </div>
  </div>
@@ -720,7 +1287,7 @@ footer a { color:#8c8c95; }
       if (tab === 'quick') ring(t, v);
       paint();
     }
-    if (shot.vol >= p.vol || t >= p.time + 4) { paint(); stopShot(); return; }
+    if (stopReached(p, v) || t >= p.time + 4) { paint(); stopShot(); return; }
     shot.raf = requestAnimationFrame(frame);
   }
 
@@ -737,7 +1304,7 @@ footer a { color:#8c8c95; }
     }).join('');
   }
   function setScaleRead(w, f) {
-    var on = shot.on;
+    var on = scale.on;
     $('srdot').className = 'dot' + (on ? ' on' : '');
     $('srw').className = 'w' + (on ? ' on' : '');
     $('srw').textContent = on ? w.toFixed(1) + ' g' : 'Scale not connected';
@@ -752,12 +1319,14 @@ footer a { color:#8c8c95; }
 
   // ---------- the chart, drawn the way Panel.qml draws it ----------
   var PAD = { l:44, r:12, t:10, b:26 };
-  var C = { pres:'#5AA9F8', flow:'#FF4F5A', temp:'#C9D3E0', wt:'#8FD98F' };
+  var C = { pres:'#5AA9F8', flow:'#FF4F5A', temp:'#C9D3E0', wt:'#8FD98F', wv:'#4FD1C5' };
+  var VISALL = { pres:1, flow:1, temp:1, wt:1, wv:0 };
   function rgba(hex, a) {
     return 'rgba(' + parseInt(hex.substr(1, 2), 16) + ',' + parseInt(hex.substr(3, 2), 16) + ',' +
            parseInt(hex.substr(5, 2), 16) + ',' + a + ')';
   }
-  function paintOne(cv, xMax, yMax) {
+  function paintOne(cv, xMax, yMax, dataIn, visIn, cur) {
+    var data = dataIn || shot.series, vis = visIn || VISALL;
     var w = cv.offsetWidth, h = cv.offsetHeight;
     if (!w || !h) return;
     var dpr = Math.min(2, (window.devicePixelRatio || 1) * scaleNow);
@@ -785,21 +1354,21 @@ footer a { color:#8c8c95; }
       ctx.beginPath(); ctx.moveTo(x, PAD.t); ctx.lineTo(x, h - PAD.b); ctx.stroke();
       ctx.fillText(String(s), x, h - PAD.b + 6);
     }
-    if (shot.series.length < 2) return;
+    if (data.length < 2) return;
 
     var X = function (t) { return PAD.l + Math.min(1, t / xMax) * (w - PAD.l - PAD.r); };
     var Y = function (val) { return PAD.t + (1 - Math.max(0, Math.min(1, val / yMax))) * (h - PAD.t - PAD.b); };
 
     function series(key, colour, scale, fill) {
       ctx.beginPath();
-      for (var i = 0; i < shot.series.length; i++) {
-        var d = shot.series[i], x = X(d.t), y = Y(d[key] * scale);
+      for (var i = 0; i < data.length; i++) {
+        var d = data[i], x = X(d.t), y = Y((d[key] || 0) * scale);
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       if (fill) {
         ctx.save();
-        var last = shot.series[shot.series.length - 1];
-        ctx.lineTo(X(last.t), h - PAD.b); ctx.lineTo(X(shot.series[0].t), h - PAD.b); ctx.closePath();
+        var last = data[data.length - 1];
+        ctx.lineTo(X(last.t), h - PAD.b); ctx.lineTo(X(data[0].t), h - PAD.b); ctx.closePath();
         var g = ctx.createLinearGradient(0, PAD.t, 0, h - PAD.b);
         g.addColorStop(0, rgba(colour, .28)); g.addColorStop(1, rgba(colour, .03));
         ctx.fillStyle = g; ctx.fill(); ctx.restore();
@@ -807,10 +1376,22 @@ footer a { color:#8c8c95; }
       ctx.strokeStyle = colour; ctx.lineWidth = 2;
       ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
     }
-    series('flow', C.flow, 1, true);
-    series('pres', C.pres, 1, true);
-    series('temp', C.temp, 12 / 120, false);
-    series('wt',   C.wt,   12 / 60,  false);
+    if (vis.flow) series('flow', C.flow, 1, true);
+    if (vis.pres) series('pres', C.pres, 1, true);
+    if (vis.temp) series('temp', C.temp, 12 / 120, false);
+    if (vis.wt)   series('wt',   C.wt,   12 / 60,  false);
+    if (vis.wv)   series('wv',   C.wv,   12 / 6,   false);
+    if (cur != null) {
+      var cx = X(cur), near = nearest(data, cur);
+      ctx.strokeStyle = 'rgba(245,242,237,.45)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx, PAD.t); ctx.lineTo(cx, h - PAD.b); ctx.stroke();
+      [['pres', 1], ['flow', 1], ['temp', 12 / 120], ['wt', 12 / 60], ['wv', 12 / 6]]
+        .forEach(function (s) {
+          if (!vis[s[0]] || near[s[0]] == null) return;
+          ctx.beginPath(); ctx.arc(cx, Y(near[s[0]] * s[1]), 3.5, 0, 6.2832);
+          ctx.fillStyle = C[s[0]]; ctx.fill();
+        });
+    }
   }
   function paint() {
     var p = PROFILES[sel];
@@ -980,6 +1561,825 @@ footer a { color:#8c8c95; }
   $('brewDown').addEventListener('click', function () { brewTemp--; syncBrew(); });
   $('brewUp').addEventListener('click', function () { brewTemp++; syncBrew(); });
   $('tarebtn').addEventListener('click', function () { if (shot.on) setScaleRead(0, 0); });
+
+
+  /* =======================================================================
+     Stage 2 — the profile editor, History, the service menu, and the
+     Temperature, Scale, Stop-by, alarm, language, tank and keypad sheets.
+     ======================================================================= */
+
+  // every profile carries its stages and its stop rule, as the firmware's do
+  PROFILES.forEach(function (p) {
+    p.stages = [
+      { time:6, pause:0, pres:4, flow:2.4, temp:p.temp, ramp:NaN },
+      { time:Math.max(4, p.time - 6), pause:0, pres:p.pres, flow:2.0, temp:p.temp, ramp:NaN }
+    ];
+    p.presMode = !p.manual;
+    p.stop = { mode:0, target:36, dose:18, ratio:2 };
+  });
+
+  var scale = { on:false, searching:false, weight:0, flow:0, battery:82,
+                name:'BooKoo Themis (simulated)', t:0 };
+  var tank = 100, steamTemp = 125, steamOn = true, keepHeat = false, holdInShot = false;
+  var HIST = [], hSel = 0, hCur = null, hVis = { pres:1, flow:1, temp:1, wt:1 };
+  var tpFocus = 0, cqTarget = -1;
+
+  function show(id, on) { $(id).classList[on ? 'add' : 'remove']('on'); }
+  function clampv(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function fmt(v, d) { return d ? Number(v).toFixed(d) : String(Math.round(v)); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (s) {
+    s.addEventListener('click', function () { show(s.getAttribute('data-close'), false); });
+  });
+
+  var toastT = 0;
+  function toast(msg) {
+    $('toastText').textContent = msg || 'Saved Successfully';
+    show('toast', true);
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { show('toast', false); }, 1700);
+  }
+
+  // press-and-hold repeat, with ParamSetWidget's own cadence
+  function holdRepeat(el, fn) {
+    el.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); e.stopPropagation(); fn();
+      var n = 0, t = setTimeout(function tick() {
+        n++; fn(); t = setTimeout(tick, n > 12 ? 40 : (n > 5 ? 90 : 160));
+      }, 420);
+      var up = function () {
+        clearTimeout(t);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+      };
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+    });
+  }
+
+  // ---------- the profile rail: swipe to delete, pencil to edit ----------
+  var _drawRail = drawRail;
+  drawRail = function () { _drawRail(); dressRail(); };
+
+  function dressRail() {
+    Array.prototype.forEach.call($('raillist').querySelectorAll('.prow'), function (row, i) {
+      var del = document.createElement('div');
+      del.className = 'del'; del.textContent = 'Delete';
+      row.appendChild(del);
+      del.addEventListener('click', function (e) {
+        e.stopPropagation();
+        cqTarget = i;
+        $('cqSub').textContent = 'Delete "' + PROFILES[i].name + '"? This cannot be undone.';
+        show('ovConfirm', true);
+      });
+      var card = row.querySelector('.pcard'), x0 = 0, open = false;
+      card.addEventListener('pointerdown', function (e) { x0 = e.clientX; open = row.classList.contains('open'); });
+      card.addEventListener('pointerup', function (e) {
+        var dx = e.clientX - x0;
+        if (dx < -24) { row.classList.add('open'); }
+        else if (dx > 24 || open) { row.classList.remove('open'); }
+      });
+      var pen = row.querySelector('.pedit');
+      pen.style.cursor = 'pointer';
+      pen.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (shot.on) return;
+        sel = i; drawRail(); syncProfile(); edOpen(i);
+      }, true);
+    });
+  }
+
+  $('cqCancel').addEventListener('click', function () { show('ovConfirm', false); });
+  $('cqOk').addEventListener('click', function () {
+    if (cqTarget >= 0 && PROFILES.length > 1) {
+      PROFILES.splice(cqTarget, 1);
+      if (sel >= PROFILES.length) sel = PROFILES.length - 1;
+      drawRail(); drawQuick(); syncProfile(); paint();
+    }
+    show('ovConfirm', false);
+  });
+
+  // ---------- ParamSetWidget ----------
+  function prange(key) {
+    var k = key.split(':')[0];
+    if (k === 'vol')   return [10, 500, 0, 'mL'];
+    if (k === 'time')  return [1, 60, 0, 's'];
+    if (k === 'pause') return [0, 30, 0, 's'];
+    if (k === 'temp')  return [80, 105, 0, '°C'];
+    return ED.pres ? [0, 12, 1, 'bar'] : [0.2, 5, 1, 'mL/s'];
+  }
+
+  function pswInfo(key) {
+    var parts = key.split(':'), k = parts[0], i = +parts[1], rg = prange(key);
+    if (k === 'vol') return { lb:'Total Water Volume', v:fmt(ED.vol, 0), un:'mL' };
+    var s = ED.stages[i], ramping = isFinite(s.ramp), base = ED.pres ? s.pres : s.flow;
+    if (k === 'time')  return { lb:'Time', v:fmt(s.time, 0), un:'s' };
+    if (k === 'pause') return { lb:'Pause', v:fmt(s.pause, 0), un:'s' };
+    if (k === 'temp')  return { lb:'Temp', v:fmt(s.temp, 0), un:'°C' };
+    if (k === 'val')   return { lb:(ED.pres ? 'Pres' : 'Flow') + (ramping ? '  start' : ''),
+                                v:fmt(base, 1), un:rg[3] };
+    return { lb:ramping ? (ED.pres ? 'Pres  end' : 'Flow  end') : 'Ramp',
+             v:ramping ? fmt(s.ramp, 1) : 'off', un:rg[3] };
+  }
+
+  function psw(key, left, top, width) {
+    var d = pswInfo(key);
+    return '<div class="psw" data-k="' + key + '" style="left:' + left + 'px;top:' + top +
+           'px;width:' + width + 'px">' +
+             '<div class="lb">' + d.lb + '</div>' +
+             '<div class="st">' +
+               '<div class="mi" data-d="-1"><i></i></div>' +
+               '<div class="pv"><b>' + d.v + '</b><s>' + d.un + '</s></div>' +
+               '<div class="pl" data-d="1"><i></i><i class="v"></i></div>' +
+             '</div></div>';
+  }
+
+  function pstep(key, dir) {
+    var parts = key.split(':'), k = parts[0], i = +parts[1], rg = prange(key);
+    if (k === 'vol') { ED.vol = clampv(ED.vol + dir, 10, 500); edSync(false); return; }
+    var s = ED.stages[i], st = ED.pres ? 0.5 : 0.1, base = ED.pres ? s.pres : s.flow;
+    if (k === 'time')  s.time  = clampv(s.time + dir, 1, 60);
+    if (k === 'pause') s.pause = clampv(s.pause + dir, 0, 30);
+    if (k === 'temp')  s.temp  = clampv(s.temp + dir, 80, 105);
+    if (k === 'val') {
+      if (ED.pres) s.pres = r1(clampv(s.pres + dir * st, 0, 12));
+      else s.flow = r1(clampv(s.flow + dir * st, 0.2, 5));
+    }
+    if (k === 'ramp') {
+      if (!isFinite(s.ramp)) s.ramp = r1(clampv(base + dir * st, rg[0], rg[1]));
+      else if (dir < 0 && Math.abs(s.ramp - base) < 0.05) s.ramp = NaN;
+      else s.ramp = r1(clampv(s.ramp + dir * st, rg[0], rg[1]));
+    }
+    edSync(k === 'ramp' || k === 'val');
+  }
+
+  function psetAbs(key, v) {
+    var parts = key.split(':'), k = parts[0], i = +parts[1], rg = prange(key);
+    v = clampv(v, rg[0], rg[1]);
+    if (k === 'vol') { ED.vol = Math.round(v); edSync(false); return; }
+    var s = ED.stages[i];
+    if (k === 'time')  s.time = Math.round(v);
+    if (k === 'pause') s.pause = Math.round(v);
+    if (k === 'temp')  s.temp = Math.round(v);
+    if (k === 'val') { if (ED.pres) s.pres = r1(v); else s.flow = r1(v); }
+    if (k === 'ramp') s.ramp = r1(v);
+    edSync(true);
+  }
+
+  function bindPsw(root) {
+    Array.prototype.forEach.call(root.querySelectorAll('.psw'), function (w) {
+      var key = w.getAttribute('data-k');
+      holdRepeat(w.querySelector('.mi'), function () { pstep(key, -1); });
+      holdRepeat(w.querySelector('.pl'), function () { pstep(key, 1); });
+      w.querySelector('.pv').addEventListener('click', function () { padOpen(key); });
+    });
+  }
+
+  function refreshPsw() {
+    Array.prototype.forEach.call($('vEdit').querySelectorAll('.psw'), function (w) {
+      var d = pswInfo(w.getAttribute('data-k'));
+      w.querySelector('.lb').textContent = d.lb;
+      w.querySelector('.pv b').textContent = d.v;
+      w.querySelector('.pv s').textContent = d.un;
+    });
+  }
+
+  // ---------- the numeric keypad ----------
+  var padKey = '', padEntry = '';
+  var KEYS = ['1','2','3','4','5','6','7','8','9','.','0','⌫'];
+  $('kpGrid').innerHTML = KEYS.map(function (k, i) {
+    var col = i % 3, row = (i / 3) | 0;
+    var face = k === '⌫'
+      ? '<svg width="26" height="18" viewBox="0 0 26 18" fill="none">' +
+        '<path d="M9 1 H25 V17 H9 L1 9 Z" stroke="#F5F1EC" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M14 6 L20 12 M20 6 L14 12" stroke="#F5F1EC" stroke-width="2" stroke-linecap="round"/></svg>'
+      : k;
+    return '<div class="k" data-key="' + k + '" style="left:' + (col * 100) + 'px;top:' +
+           (row * 58) + 'px">' + face + '</div>';
+  }).join('');
+
+  function padDraw() {
+    $('kpDisp').textContent = padEntry === '' ? pswInfo(padKey).v : padEntry;
+    $('kpDisp').className = padEntry === '' ? 'ph' : '';
+  }
+  function padOpen(key) {
+    var rg = prange(key), d = pswInfo(key);
+    padKey = key; padEntry = '';
+    $('kpTi').textContent = d.lb;
+    $('kpRg').textContent = fmt(rg[0], rg[2]) + ' – ' + fmt(rg[1], rg[2]) + ' ' + rg[3];
+    padDraw();
+    show('ovPad', true);
+  }
+  Array.prototype.forEach.call($('kpGrid').querySelectorAll('.k'), function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-key');
+      if (k === '⌫') padEntry = padEntry.slice(0, -1);
+      else if (k === '.') { if (padEntry !== '' && padEntry.indexOf('.') < 0) padEntry += '.'; }
+      else if (padEntry.length < 6) padEntry += k;
+      padDraw();
+    });
+  });
+  $('kpCancel').addEventListener('click', function () { show('ovPad', false); });
+  $('kpOk').addEventListener('click', function () {
+    var v = parseFloat(padEntry);
+    if (isFinite(v)) psetAbs(padKey, v);
+    show('ovPad', false);
+  });
+
+  // ---------- the profile editor ----------
+  var ED = { i:-1, name:'', vol:36, pres:true, stages:[], saving:false };
+
+  function cycSec() {
+    return ED.stages.reduce(function (a, s) { return a + s.time + s.pause; }, 0);
+  }
+
+  function edOpen(i) {
+    var p = i >= 0 ? PROFILES[i] : null;
+    ED.i = i;
+    ED.name = p ? p.name : 'New profile';
+    ED.vol = p ? p.vol : 36;
+    ED.pres = p ? p.presMode !== false : true;
+    ED.stages = (p ? p.stages : [{ time:6, pause:0, pres:4, flow:2.4, temp:93, ramp:NaN },
+                                 { time:22, pause:0, pres:9, flow:2.0, temp:93, ramp:NaN }])
+                .map(function (s) { return { time:s.time, pause:s.pause, pres:s.pres, flow:s.flow,
+                                             temp:s.temp, ramp:s.ramp }; });
+    ED.saving = false;
+    $('edName').value = ED.name;
+    $('edSave').textContent = 'Save';
+    $('edVolHolder').innerHTML = psw('vol', 20, 184, 400);
+    edSrc();
+    edSync(true);
+    edStopLabel();
+    setTab('edit');
+  }
+
+  function edSrc() {
+    $('edFlow').className = 's s1' + (ED.pres ? '' : ' on');
+    $('edPres').className = 's s2' + (ED.pres ? ' on' : '');
+  }
+  $('edFlow').addEventListener('click', function () { ED.pres = false; edSrc(); edSync(true); });
+  $('edPres').addEventListener('click', function () { ED.pres = true; edSrc(); edSync(true); });
+  $('edName').addEventListener('input', function () { ED.name = $('edName').value; });
+
+  function edStages() {
+    var h = '', y = 0;
+    ED.stages.forEach(function (s, i) {
+      h += '<div class="stage" style="top:' + y + 'px">' +
+             '<div class="num">' + (i + 1) + '</div>' +
+             '<div class="ti">Water injection ' + (i + 1) + '</div>' +
+             '<div class="pill" style="color:' + (ED.pres ? '#3E8BFF' : '#FF4F5A') + '">' +
+               (ED.pres ? 'Pres' : 'Flow') + '</div>' +
+             '<div class="rm" data-rm="' + i + '"><i></i></div>' +
+             psw('time:' + i, 12, 48, 268) + psw('ramp:' + i, 288, 48, 268) +
+             psw('val:' + i, 12, 106, 268) + psw('temp:' + i, 288, 106, 268) +
+             psw('pause:' + i, 12, 164, 268) +
+           '</div>';
+      y += 234;
+    });
+    if (ED.stages.length < 6) {
+      h += '<div class="addstage" id="edAdd" style="top:' + y + 'px">' +
+           '+  Water injection</div>';
+      y += 48;
+    }
+    $('stagecol').innerHTML = h;
+    $('stagecol').style.height = y + 'px';
+    bindPsw($('stagecol'));
+    bindPsw($('edVolHolder'));
+    if ($('edAdd')) {
+      $('edAdd').addEventListener('click', function () {
+        var last = ED.stages[ED.stages.length - 1];
+        ED.stages.push({ time:6, pause:0, pres:last ? last.pres : 9, flow:last ? last.flow : 2,
+                         temp:last ? last.temp : 93, ramp:NaN });
+        edSync(true);
+      });
+    }
+    Array.prototype.forEach.call($('stagecol').querySelectorAll('.rm'), function (b) {
+      b.addEventListener('click', function () {
+        if (ED.stages.length <= 1) return;
+        ED.stages.splice(+b.getAttribute('data-rm'), 1);
+        edSync(true);
+      });
+    });
+  }
+
+  function edSync(full) {
+    $('edTotVol').textContent = ED.vol + ' mL';
+    $('edTotSteps').textContent = String(ED.stages.length);
+    $('edTotTime').textContent = cycSec() + ' s';
+    if (full) edStages(); else refreshPsw();
+    edPaint();
+  }
+
+  // the planned shot the preview draws, at the firmware's 10 Hz
+  function plan() {
+    var out = [], t = 0;
+    ED.stages.forEach(function (s) {
+      var v0 = ED.pres ? s.pres : s.flow, v1 = isFinite(s.ramp) ? s.ramp : v0;
+      var n = Math.max(1, Math.round(s.time * 10));
+      for (var k = 0; k <= n; k++) {
+        var u = k / n, v = v0 + (v1 - v0) * u;
+        out.push({ t:t + s.time * u, pres:ED.pres ? v : 0, flow:ED.pres ? 0 : v, temp:s.temp, wt:0 });
+      }
+      t += s.time;
+      if (s.pause > 0) {
+        out.push({ t:t, pres:0, flow:0, temp:s.temp, wt:0 });
+        out.push({ t:t + s.pause, pres:0, flow:0, temp:s.temp, wt:0 });
+        t += s.pause;
+      }
+    });
+    return out;
+  }
+
+  function edPaint() {
+    if (!$('vEdit').classList.contains('on')) return;
+    var d = plan(), dur = d.length ? d[d.length - 1].t : 0;
+    paintOne($('plotPrev'), Math.max(15, Math.ceil((dur + 3) / 15) * 15), 12, d,
+             { pres:ED.pres ? 1 : 0, flow:ED.pres ? 0 : 1, temp:1, wt:0 }, null);
+  }
+
+  function edStopLabel() {
+    var p = ED.i >= 0 ? PROFILES[ED.i] : null, sc = p ? p.stop : { mode:0 };
+    var byW = scale.on && sc.mode > 0;
+    $('edStopVal').style.color = byW ? '#8FD98F' : 'var(--label)';
+    $('edStopVal').textContent =
+      sc.mode === 0 ? 'Volume'
+      : (!scale.on ? 'Volume  ·  no scale'
+      : (sc.mode === 1 ? sc.target.toFixed(1) + ' g'
+      : (sc.dose * sc.ratio).toFixed(1) + ' g  ·  ' +
+        sc.dose.toFixed(1) + ' × ' + sc.ratio.toFixed(1)));
+  }
+
+  function edSave() {
+    if (ED.saving) return;
+    ED.saving = true;
+    $('edSave').textContent = 'Saving…';
+    setTimeout(function () {
+      var stages = ED.stages, total = cycSec();
+      var p = ED.i >= 0 ? PROFILES[ED.i] : null;
+      if (!p) {
+        p = { name:ED.name, vol:ED.vol, time:total, manual:false, pres:9, temp:93,
+              stages:stages, presMode:ED.pres, stop:{ mode:0, target:36, dose:18, ratio:2 } };
+        PROFILES.push(p); sel = PROFILES.length - 1;
+      }
+      p.name = ED.name || 'Profile'; p.vol = ED.vol; p.time = total;
+      p.stages = stages; p.presMode = ED.pres;
+      p.pres = stages[stages.length - 1][ED.pres ? 'pres' : 'flow'] * (ED.pres ? 1 : 4);
+      p.temp = stages[0].temp;
+      ED.saving = false;
+      $('edSave').textContent = 'Save';
+      drawRail(); drawQuick(); syncProfile(); toast('Saved Successfully');
+      setTab('pro');
+    }, 360);
+  }
+
+  $('edSave').addEventListener('click', edSave);
+  $('edReturn').addEventListener('click', function () { setTab('pro'); });
+  $('edBackTop').addEventListener('click', function () { setTab('pro'); });
+  $('edStop').addEventListener('click', function () { sbOpen(ED.i >= 0 ? ED.i : sel, 'edit'); });
+
+  // ---------- History ----------
+  function synth(p, seed) {
+    var out = [], rnd = seed * 7919 + 13;
+    var R = function () { rnd = (rnd * 1103515245 + 12345) & 0x7fffffff; return rnd / 0x7fffffff; };
+    var dur = p.time + (R() - 0.5) * 3;
+    for (var t = 0; t <= dur; t += 0.1) {
+      if (t < ONSET) out.push({ t:t, pres:0.2, flow:0.1, temp:84 + t * 2.2, wt:0 });
+      else {
+        var u = t - ONSET, ramp = Math.min(1, u / 1.1);
+        out.push({ t:t, pres:p.pres * ramp * (0.97 + 0.06 * R()),
+                   flow:0.15 * p.pres * ramp * (0.95 + 0.1 * R()),
+                   temp:p.temp + 3 * (1 - Math.exp(-u / 6)),
+                   wt:Math.max(0, 1.9 * (u - 0.55 * Math.min(1, u))) });
+      }
+    }
+    return out;
+  }
+  function entry(name, series, when) {
+    var last = series[series.length - 1], mx = { pres:0, flow:0, temp:0 };
+    series.forEach(function (d) {
+      if (d.pres > mx.pres) mx.pres = d.pres;
+      if (d.flow > mx.flow) mx.flow = d.flow;
+      if (d.temp > mx.temp) mx.temp = d.temp;
+    });
+    var vol = 0;
+    for (var i = 1; i < series.length; i++) vol += series[i].flow * (series[i].t - series[i - 1].t);
+    for (var j = 0; j < series.length; j++) {           // the scale's own flow, g/s
+      var a = series[Math.max(0, j - 3)], b = series[Math.min(series.length - 1, j + 3)];
+      series[j].wv = b.t > a.t ? Math.max(0, (b.wt - a.wt) / (b.t - a.t)) : 0;
+    }
+    return { name:name, when:when, series:series, t:last.t, pres:mx.pres, flow:mx.flow,
+             temp:mx.temp, vol:vol, wt:last.wt };
+  }
+  (function seedHistory() {
+    var base = new Date(2026, 8, 12, 18, 21);
+    for (var i = 0; i < 8; i++) {
+      var p = PROFILES[i % PROFILES.length], d = new Date(base.getTime() - i * 37 * 60000);
+      HIST.push(entry(p.name, synth(p, i + 1),
+        d.getFullYear() + '/' + pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) + '  ' +
+        pad2(d.getHours()) + ':' + pad2(d.getMinutes())));
+    }
+  })();
+
+  function hDraw() {
+    $('hCol').innerHTML = HIST.map(function (e, i) {
+      return '<div class="hrow' + (i === hSel ? ' sel' : '') + '" data-i="' + i +
+             '" style="top:' + (i * 62) + 'px">' +
+               '<div class="a">' + e.name + '</div>' +
+               '<div class="b">' + e.when + '  ·  ' + e.t.toFixed(1) + ' s</div>' +
+             '</div>';
+    }).join('');
+    $('hCol').style.height = (HIST.length * 62) + 'px';
+    Array.prototype.forEach.call($('hCol').querySelectorAll('.hrow'), function (r) {
+      r.addEventListener('click', function () {
+        hSel = +r.getAttribute('data-i'); hCur = null; hDraw();
+      });
+    });
+    var e = HIST[hSel];
+    $('hTitle').innerHTML = e.name + '   Shot ' + (HIST.length - hSel);
+    $('hStamp').innerHTML = e.when;
+    hReads(null);
+    hLegend();
+    hPaint();
+  }
+
+  function hReads(at) {
+    var e = HIST[hSel], d = at == null ? null : nearest(e.series, at);
+    var w = e.wt > 0 ? 112 : 132;
+    var items = [
+      ['rgba(245,241,236,.56)', 'Time',  (d ? d.t : e.t).toFixed(1) + ' s'],
+      ['#5AA9F8', 'Pres',  (d ? d.pres : e.pres).toFixed(1) + ' bar'],
+      ['#FF4F5A', 'Flow',  (d ? d.flow : e.flow).toFixed(1) + ' mL/s'],
+      ['#C9D3E0', 'Temp',  (d ? d.temp : e.temp).toFixed(1) + ' °C'],
+      ['rgba(245,241,236,.56)', 'Total Water', Math.round(e.vol) + ' mL']
+    ];
+    if (e.wt > 0) items.push(['#8FD98F', 'Weight', (d ? d.wt : e.wt).toFixed(1) + ' g']);
+    $('hReads').innerHTML = items.map(function (it) {
+      return '<div style="width:' + w + 'px">' +
+               '<div class="dot" style="background:' + it[0] + '"></div>' +
+               '<div class="k">' + it[1] + '</div><div class="v">' + it[2] + '</div></div>';
+    }).join('');
+  }
+
+  var HLEG = [['pres', '#5AA9F8', 'Pres'], ['flow', '#FF4F5A', 'Flow'], ['temp', '#C9D3E0', 'Temp'],
+              ['wt', '#8FD98F', 'Weight'], ['wv', '#4FD1C5', 'W.v']];
+  function hLegend() {
+    $('hLeg').innerHTML = HLEG.map(function (l) {
+      return '<div class="' + (hVis[l[0]] ? '' : 'off') + '" data-s="' + l[0] + '">' +
+               '<i style="background:' + l[1] + '"></i><span>' + l[2] + '</span></div>';
+    }).join('') + '<div class="hint"><span>  Touch the graph to inspect · ' +
+                   'double-tap to clear</span></div>';
+    Array.prototype.forEach.call($('hLeg').querySelectorAll('[data-s]'), function (c) {
+      c.addEventListener('click', function () {
+        var k = c.getAttribute('data-s');
+        hVis[k] = hVis[k] ? 0 : 1;
+        hLegend(); hPaint();
+      });
+    });
+  }
+
+  function hPaint() {
+    if (!$('vHist').classList.contains('on')) return;
+    var e = HIST[hSel], xMax = Math.max(10, Math.ceil(e.t / 10) * 10);
+    paintOne($('plotHist'), xMax, 12, e.series, hVis, hCur);
+  }
+
+  $('plotHist').addEventListener('click', function (ev) {
+    var cv = $('plotHist'), r = cv.getBoundingClientRect();
+    var w = cv.offsetWidth, x = (ev.clientX - r.left) / (r.width / w);
+    var e = HIST[hSel], xMax = Math.max(10, Math.ceil(e.t / 10) * 10);
+    hCur = clampv((x - 44) / (w - 56) * xMax, 0, e.t);
+    hReads(hCur); hPaint();
+  });
+  $('plotHist').addEventListener('dblclick', function () { hCur = null; hReads(null); hPaint(); });
+  $('hBack').addEventListener('click', function () { setTab('pro'); });
+  $('hExp').addEventListener('click', function () {
+    var v = $('vHist'), on = !v.classList.contains('exp');
+    v.classList[on ? 'add' : 'remove']('exp');
+    $('plotHist').style.width = (on ? 972 : 712) + 'px';
+    hPaint();
+  });
+
+  // ---------- the service menu ----------
+  var MENU = [
+    { lb:'Maintainance',    ic:'flush.png',
+      rows:[['Rinse cycles', '1 284'], ['Last rinse', 'today 08:12'], ['Group gasket', '4 months']] },
+    { lb:'Machine Info',    ic:'info.svg',
+      rows:[['Model', 'Mr. Cafe H8'], ['Interface', 'H8-newUI V1.5.1'], ['Controller', 'UI41V (untouched)'],
+            ['Board', 'i.MX6UL · Linux 4.1.15'], ['Qt', '5.15.2']] },
+    { lb:'Service Menu',    ic:'grinder.png',
+      rows:[['Pump calibration', 'done'], ['Flow meter', '1 870 pulses/L'], ['Grinder link', 'none']] },
+    { lb:'System self-test', ic:'warn.svg',
+      rows:[['Heaters', 'pass'], ['Pump', 'pass'], ['Sensors', 'pass'], ['Scale link', 'not connected']] },
+    { lb:'Water injection', ic:'water.png',
+      rows:[['Pre-infusion', '6 s'], ['Line pressure', '2.1 bar'], ['Tank', '2.1 L']] },
+    { lb:'Descaling',       ic:'boiler.png',
+      rows:[['Water since descale', '120 L'], ['Recommended every', '150 L'], ['Last descale', '2026/05/02']] }
+  ];
+  $('mnGrid').innerHTML = MENU.map(function (m, i) {
+    var col = i % 4, row = (i / 4) | 0;
+    return '<div class="mntile" data-i="' + i + '" style="left:' + (col * 244 + 6) + 'px;top:' +
+           (row * 138 + 6) + 'px">' +
+             '<div class="tok"><img src="icon/' + m.ic + '" alt=""></div>' +
+             '<div class="lb">' + m.lb + '</div></div>';
+  }).join('');
+  Array.prototype.forEach.call($('mnGrid').querySelectorAll('.mntile'), function (t) {
+    t.addEventListener('click', function () {
+      var m = MENU[+t.getAttribute('data-i')];
+      $('mnTitle').textContent = m.lb;
+      $('mnPane').innerHTML = m.rows.map(function (r, i) {
+        return '<div class="mnrow" style="top:' + (i * 64) + 'px">' +
+                 '<div class="k">' + r[0] + '</div><div class="v">' + r[1] + '</div></div>';
+      }).join('') + '<div class="mnnote" style="top:' + (m.rows.length * 64 + 10) + 'px">' +
+                    'The machine’s own service page for this entry is kept behind the ' +
+                    'new interface; this rebuild shows what it reports.</div>';
+      $('ovMenu').classList.add('deep');
+    });
+  });
+  $('mnBack').addEventListener('click', function () {
+    if ($('ovMenu').classList.contains('deep')) {
+      $('ovMenu').classList.remove('deep');
+      $('mnTitle').textContent = 'Service Menu';
+    } else show('ovMenu', false);
+  });
+  document.querySelector('.burger').addEventListener('click', function () {
+    $('ovMenu').classList.remove('deep');
+    $('mnTitle').textContent = 'Service Menu';
+    show('ovMenu', true);
+  });
+
+  // ---------- Temperature sheet ----------
+  function tpSync() {
+    $('tpBrew').className = 'tprow' + (tpFocus === 0 ? ' hl' : '');
+    $('tpSteam').className = 'tprow' + (tpFocus === 1 ? ' hl' : '');
+    $('tpBrewVal').textContent = TP.brew + ' °C';
+    $('tpSteamVal').textContent = TP.steam + ' °C';
+    $('tpBrewSub').innerHTML = 'Current  ' + (TP.brew - 0.6).toFixed(1) + ' °C';
+    $('tpSteamSub').innerHTML = 'Current  ' + (TP.steam - 1).toFixed(1) + ' °C';
+    $('tpHold').className = 'tphold' + (TP.hold ? ' on' : '');
+    $('tpHold').textContent = 'Hold in shot: ' + (TP.hold ? 'On' : 'Off');
+    $('tpSteamSw').className = 'csw' + (TP.steamOn ? ' on' : '');
+    $('tpKeepSw').className = 'csw' + (TP.keep ? ' on' : '');
+  }
+  var TP = { brew:93, steam:125, hold:false, steamOn:true, keep:false };
+  function tpOpen(which) {
+    tpFocus = which;
+    TP = { brew:brewTemp, steam:steamTemp, hold:holdInShot, steamOn:steamOn, keep:keepHeat };
+    tpSync();
+    show('ovTemp', true);
+  }
+  holdRepeat($('tpBrewDn'), function () { TP.brew = clampv(TP.brew - 1, 80, 105); tpSync(); });
+  holdRepeat($('tpBrewUp'), function () { TP.brew = clampv(TP.brew + 1, 80, 105); tpSync(); });
+  holdRepeat($('tpSteamDn'), function () { TP.steam = clampv(TP.steam - 1, 100, 140); tpSync(); });
+  holdRepeat($('tpSteamUp'), function () { TP.steam = clampv(TP.steam + 1, 100, 140); tpSync(); });
+  $('tpHold').addEventListener('click', function () { TP.hold = !TP.hold; tpSync(); });
+  $('tpSteamSw').addEventListener('click', function () { TP.steamOn = !TP.steamOn; tpSync(); });
+  $('tpKeepSw').addEventListener('click', function () { TP.keep = !TP.keep; tpSync(); });
+  $('tpCancel').addEventListener('click', function () { show('ovTemp', false); });
+  $('tpSave').addEventListener('click', function () {
+    brewTemp = TP.brew; steamTemp = TP.steam; holdInShot = TP.hold;
+    steamOn = TP.steamOn; keepHeat = TP.keep;
+    PROFILES[sel].temp = brewTemp;
+    syncBrew(); syncSteamChip();
+    show('ovTemp', false);
+    toast('Saved Successfully');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.tempchip'), function (c, i) {
+    c.addEventListener('click', function () { tpOpen(i); });
+  });
+  function syncSteamChip() {
+    $('steamval').textContent = steamOn ? steamTemp.toFixed(1) + '°' : 'Off';
+  }
+
+  // ---------- Scale panel ----------
+  function scState() {
+    if (scale.on) return ['Connected', scale.name, 'on'];
+    if (scale.searching) return ['Searching for the scale…',
+      'Switch the scale on and keep it near the machine. It connects by itself.', 'srch'];
+    return ['Disconnected', 'Press Connect to link the scale again.', ''];
+  }
+  function scGlyph() {
+    var ctx = $('scGlyph').getContext('2d');
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, 30, 22);
+    ctx.strokeStyle = ctx.fillStyle = scale.on ? '#8FD98F' : 'rgba(245,241,236,.56)';
+    ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(4, 2); ctx.lineTo(26, 2); ctx.stroke();
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(1, 7, 28, 14, 4); else ctx.rect(1, 7, 28, 14);
+    ctx.stroke();
+    ctx.fillRect(11, 12, 8, 4);
+  }
+  function scRefresh() {
+    var s = scState();
+    $('scHead').textContent = s[0];
+    $('scDet').textContent = s[1];
+    $('scDot').className = 'scdot' + (s[2] ? ' ' + s[2] : '');
+    var on = scale.on;
+    ['scT1', 'scT2', 'scT3'].forEach(function (id) { $(id).style.display = on ? 'block' : 'none'; });
+    $('scW').textContent = scale.weight.toFixed(1) + ' g';
+    $('scF').textContent = scale.flow.toFixed(1) + ' g/s';
+    $('scB').textContent = scale.battery + ' %';
+    $('scCard').style.height = (on ? 330 : 250) + 'px';
+    $('scCard').style.top = ((600 - (on ? 330 : 250)) / 2) + 'px';
+    $('scGo').style.top = (on ? 258 : 178) + 'px';
+    $('scOff').style.top = (on ? 258 : 178) + 'px';
+    $('scGo').textContent = on ? 'Tare' : (scale.searching ? 'Search again' : 'Connect');
+    $('scOff').className = 'shbtn' + (on || scale.searching ? '' : ' dim');
+    scGlyph();
+    edStopLabel();
+  }
+  $('scGo').addEventListener('click', function () {
+    if (scale.on) { scale.weight = 0; scale.flow = 0; setScaleRead(0, 0); scRefresh(); return; }
+    scale.searching = true; scRefresh();
+    clearTimeout(scale.t);
+    scale.t = setTimeout(function () {
+      scale.searching = false; scale.on = true; scale.weight = 0; scale.flow = 0;
+      setScaleRead(0, 0); scRefresh(); sbSync();
+    }, 1600);
+  });
+  $('scOff').addEventListener('click', function () {
+    clearTimeout(scale.t);
+    scale.on = false; scale.searching = false; scale.weight = 0; scale.flow = 0;
+    setScaleRead(0, 0); scRefresh(); sbSync();
+  });
+  $('scClose').addEventListener('click', function () { show('ovScale', false); });
+  $('scalechip').addEventListener('click', function () { scRefresh(); show('ovScale', true); });
+
+  // ---------- Stop-by sheet ----------
+  var sbI = 0, sbFrom = 'pro', sbManual = false;
+  function sbCfg() { return PROFILES[sbI].stop; }
+  function sbOpen(i, from) {
+    sbI = i; sbFrom = from || 'pro'; sbManual = from === 'manual';
+    $('sbSub').textContent = PROFILES[i].name;
+    sbSync();
+    show('ovStop', true);
+  }
+  function sbSync() {
+    var c = sbCfg(), p = PROFILES[sbI], H = [230, 256, 354][c.mode];
+    $('sbCard').style.height = H + 'px';
+    $('sbCard').style.top = ((600 - H) / 2) + 'px';
+    [0, 1, 2].forEach(function (m) {
+      var el = $('sbS' + m), avail = m === 0 || scale.on;
+      el.className = 's' + (c.mode === m ? ' on' : '') + (avail ? '' : ' dim');
+    });
+    $('sbDot').className = scale.on ? 'on' : '';
+    $('sbStatT').textContent = scale.on
+      ? 'Scale connected · ' + scale.name + ' · ' + scale.weight.toFixed(1) + ' g'
+      : (c.mode > 0 ? 'Scale not connected — this profile stops by volume until it is'
+                    : 'Connect the scale to stop by weight or ratio');
+    $('sbVol').style.display = c.mode === 0 ? 'block' : 'none';
+    $('sbW').style.display = c.mode === 1 ? 'block' : 'none';
+    $('sbD').style.display = c.mode === 2 ? 'block' : 'none';
+    $('sbR').style.display = c.mode === 2 ? 'block' : 'none';
+    $('sbTarget').style.display = c.mode === 2 ? 'block' : 'none';
+    $('sbNote').style.display = c.mode > 0 ? 'block' : 'none';
+    $('sbW').className = 'sbrow' + (scale.on ? '' : ' sbdim');
+    $('sbD').className = 'sbrow' + (scale.on ? '' : ' sbdim');
+    $('sbR').className = 'sbrow' + (scale.on ? '' : ' sbdim');
+    $('sbS0').textContent = sbManual ? 'Off' : 'Volume';
+    $('sbVolV').textContent = sbManual ? 'Off' : p.vol + ' mL';
+    $('sbVolT').textContent = sbManual ? 'You stop the shot yourself.'
+                                       : 'The machine stops at the profile’s volume.';
+    $('sbWV').textContent = c.target.toFixed(1);
+    $('sbDV').textContent = c.dose.toFixed(1);
+    $('sbRV').textContent = '1 : ' + c.ratio.toFixed(1);
+    $('sbTarget').innerHTML = 'Target  ' + (c.dose * c.ratio).toFixed(1) + ' g';
+    $('sbNote').style.top = (c.mode === 1 ? 224 : 322) + 'px';
+    $('sbNote').textContent = sbManual
+      ? 'Cancel still stops the shot at any time.'
+      : 'The profile’s volume (' + p.vol + ' mL) still ends the shot if it is reached first.';
+    $('manStopVal').textContent = c.mode === 0 ? 'Off'
+      : (!scale.on ? 'Off' : (c.mode === 1 ? c.target.toFixed(1) + ' g'
+                                           : (c.dose * c.ratio).toFixed(1) + ' g'));
+    proStopLabel(); edStopLabel();
+  }
+  [0, 1, 2].forEach(function (m) {
+    $('sbS' + m).addEventListener('click', function () {
+      if (m > 0 && !scale.on) return;
+      sbCfg().mode = m; sbSync();
+    });
+  });
+  Array.prototype.forEach.call($('sbCard').querySelectorAll('[data-sb]'), function (b) {
+    var a = b.getAttribute('data-sb'), dir = a.charAt(1) === '+' ? 1 : -1, k = a.charAt(0);
+    holdRepeat(b, function () {
+      var c = sbCfg();
+      if (!scale.on) return;
+      if (k === 'w') c.target = r1(clampv(c.target + dir * 0.5, 5, 120));
+      if (k === 'd') c.dose = r1(clampv(c.dose + dir * 0.1, 5, 30));
+      if (k === 'r') c.ratio = r1(clampv(c.ratio + dir * 0.1, 1, 5));
+      sbSync();
+    });
+  });
+  $('sbDone').addEventListener('click', function () { show('ovStop', false); });
+  function proStopLabel() {
+    var c = PROFILES[sel].stop, byW = scale.on && c.mode > 0;
+    $('proStopCap').textContent = c.mode > 0 && !scale.on ? 'Stop by  ·  scale not connected'
+                                                          : 'Stop by';
+    $('proStopVal').style.color = byW ? '#8FD98F' : 'var(--label)';
+    $('proStopVal').textContent = c.mode === 0 ? 'Volume'
+      : (!scale.on ? 'Volume' : (c.mode === 1 ? c.target.toFixed(1) + ' g'
+                                              : (c.dose * c.ratio).toFixed(1) + ' g'));
+  }
+  document.querySelector('.stopcard').addEventListener('click', function () {
+    if (!shot.on) sbOpen(sel, 'pro');
+  });
+  $('manStop').addEventListener('click', function () { if (!shot.on) sbOpen(sel, 'manual'); });
+
+  // ---------- alarms, language, water tank ----------
+  document.querySelectorAll('.tright .btn44')[0].addEventListener('click', function () {
+    $('bellbadge').style.display = 'none';
+    show('ovAlarm', true);
+  });
+  $('alClose').addEventListener('click', function () { show('ovAlarm', false); });
+  document.querySelector('.tleft .btn44').addEventListener('click', function () { show('ovLang', true); });
+  $('lgClose').addEventListener('click', function () { show('ovLang', false); });
+  Array.prototype.forEach.call(document.querySelectorAll('.lgrow'), function (r) {
+    r.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.lgrow'), function (o) {
+        o.className = 'lgrow' + (o === r ? ' on' : '');
+      });
+    });
+  });
+  function syncTank() {
+    $('tankpct').textContent = Math.round(tank) + '%';
+    $('tankfill').style.height = (17 * tank / 100) + 'px';
+    $('tkBig').textContent = Math.round(tank) + '%';
+    $('tkSub').textContent = (2.1 * tank / 100).toFixed(1) + ' L of 2.1 L';
+    $('tkFillBar').style.width = tank + '%';
+  }
+  document.querySelector('.tank').addEventListener('click', function () { syncTank(); show('ovTank', true); });
+  $('tkClose').addEventListener('click', function () { show('ovTank', false); });
+  $('tkFill').addEventListener('click', function () { tank = 100; syncTank(); toast('Tank refilled'); });
+
+  // ---------- the two buttons on the Pro page, and Manual's back arrow ----------
+  document.querySelector('.sqbtn.b1').addEventListener('click', function () { hSel = 0; hDraw(); setTab('hist'); });
+  document.querySelector('.sqbtn.b2').addEventListener('click', function () { if (!shot.on) edOpen(sel); });
+  document.querySelector('.newbtn').addEventListener('click', function () { if (!shot.on) edOpen(-1); });
+  document.querySelector('.mback').addEventListener('click', function () { if (!shot.on) setTab('pro'); });
+
+  // ---------- hooks into the parts stage 1 already had ----------
+  var _setTab = setTab;
+  setTab = function (name) {
+    if (name === 'edit' || name === 'hist') {
+      tab = name;
+      $('vPro').className = 'view'; $('vQuick').className = 'view'; $('vManual').className = 'view';
+      $('vEdit').className = 'view' + (name === 'edit' ? ' on' : '');
+      $('vHist').className = 'view' + (name === 'hist' ? ' on' : '');
+      paint();
+      return;
+    }
+    $('vEdit').className = 'view'; $('vHist').className = 'view';
+    _setTab(name);
+  };
+
+  var _paint = paint;
+  paint = function () { _paint(); edPaint(); hPaint(); };
+
+  var _syncProfile = syncProfile;
+  syncProfile = function () { _syncProfile(); proStopLabel(); };
+
+  var _setScaleRead = setScaleRead;
+  setScaleRead = function (w, f) {
+    if (scale.on) { scale.weight = w; scale.flow = f; }
+    _setScaleRead(w, f);
+    if ($('ovScale').classList.contains('on')) scRefresh();
+    if ($('ovStop').classList.contains('on')) sbSync();
+  };
+
+  var _stopShot = stopShot;
+  stopShot = function () {
+    var was = shot.on, series = shot.series.slice();
+    _stopShot();
+    if (was && series.length > 3 && series[series.length - 1].t > 2) {
+      var now = new Date();
+      HIST.unshift(entry(PROFILES[sel].name, series,
+        now.getFullYear() + '/' + pad2(now.getMonth() + 1) + '/' + pad2(now.getDate()) +
+        '  ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes())));
+      if (HIST.length > 20) HIST.pop();
+      hSel = 0;
+      tank = Math.max(0, tank - shot.vol / 21);
+      syncTank();
+      if ($('vHist').classList.contains('on')) hDraw();
+    }
+  };
+
+  // a profile set to stop by weight or ratio does so, when the scale is there
+  function stopReached(p, v) {
+    var c = p.stop;
+    if (scale.on && c && c.mode === 1) return v.wt >= c.target || shot.vol >= p.vol;
+    if (scale.on && c && c.mode === 2) return v.wt >= c.dose * c.ratio || shot.vol >= p.vol;
+    return shot.vol >= p.vol;
+  }
+
+  function nearest(data, t) {
+    var lo = 0, hi = data.length - 1;
+    while (hi - lo > 1) { var m = (lo + hi) >> 1; if (data[m].t < t) lo = m; else hi = m; }
+    return Math.abs(data[lo].t - t) < Math.abs(data[hi].t - t) ? data[lo] : data[hi];
+  }
+
+  syncTank(); syncSteamChip(); scRefresh(); hDraw(); proStopLabel();
 
   // ---------- fit to the window ----------
   var fitEl = $('fit'), bezel = $('bezel');
