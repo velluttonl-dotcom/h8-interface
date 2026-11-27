@@ -4,239 +4,545 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>H8 interface — walkthrough</title>
-<meta name="description" content="The Mr. Cafe H8's rebuilt touchscreen interface, as a lightweight web walkthrough.">
+<meta name="description" content="The Mr. Cafe H8's rebuilt touchscreen interface, rebuilt again in HTML and CSS.">
 <style>
-  :root {
-    --page:#0b0b0c; --screen:#101012; --card:#1a1a1e; --card2:#212126;
-    --line:#2a2a31; --text:#f1f1f4; --dim:#8c8c95; --dim2:#6a6a73;
-    --amber:#e3a23c;
-    --pres:#4da3ff; --flow:#ff5a5f; --temp:#e8e8ea; --wt:#7bd88f;
-    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  }
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body {
-    margin:0; background:var(--page); color:var(--text); font-family:var(--font);
-    display:flex; flex-direction:column; align-items:center; min-height:100vh;
-  }
-  .pagehead { text-align:center; padding:26px 16px 10px; }
-  .pagehead h1 { margin:0 0 4px; font-size:18px; font-weight:600; }
-  .pagehead p { margin:0; color:var(--dim); font-size:13px; }
-  .pagehead a { color:var(--amber); }
+/* ---------------------------------------------------------------------------
+   Every number here is the one in the QML the machine runs: the screen is
+   1024x600, the title bar 60 tall, the dock 108, the page between them 432.
+   Elements sit at their real coordinates rather than being approximated with
+   flexbox, so this matches the machine's own layout.
+--------------------------------------------------------------------------- */
+:root {
+  --bg:#0E0C0B;
+  --fill1:rgba(255,255,255,.055);
+  --fill2:rgba(255,255,255,.10);
+  --sep:rgba(255,255,255,.10);
+  --label:#F5F1EC;
+  --label2:rgba(245,241,236,.56);
+  --label3:rgba(245,241,236,.32);
+  --tint:#F0A93C;
+  --onTint:#17120B;
+  --onTintDim:rgba(23,18,11,.62);
+  --water:#4FB6F0;
+  --red:#FF4F5A;
+  --green:#58C08A;
+  --scaleGreen:#8FD98F;
+  --blue:#3E8BFF;
+  --cPres:#5AA9F8;
+  --cFlow:#FF4F5A;
+  --cTemp:#C9D3E0;
+  --cWeight:#8FD98F;
+  --cWFlow:#4FD1C5;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif;
+}
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body {
+  margin:0; background:#09090a; color:var(--label); font-family:var(--font);
+  display:flex; flex-direction:column; align-items:center; min-height:100vh;
+}
+.pagehead { text-align:center; padding:22px 16px 6px; }
+.pagehead h1 { margin:0 0 4px; font-size:18px; font-weight:600; }
+.pagehead p { margin:0; color:#8c8c95; font-size:13px; }
+.pagehead a { color:var(--tint); }
 
-  /* the screen is 1024x600, scaled to whatever room there is */
-  .fit { position:relative; margin:14px 0 8px; }
-  .bezel {
-    position:absolute; top:0; left:0; transform-origin:top left;
-    width:1044px; height:620px; padding:10px; background:#000;
-    border:1px solid #303036; border-radius:20px; box-shadow:0 24px 60px rgba(0,0,0,.6);
-  }
-  .screen {
-    width:1024px; height:600px; background:var(--screen); border-radius:12px;
-    overflow:hidden; display:flex; flex-direction:column; user-select:none;
-  }
+.fit { position:relative; margin:12px 0 6px; }
+.bezel {
+  position:absolute; top:0; left:0; transform-origin:top left;
+  width:1044px; height:620px; padding:10px; background:#000;
+  border:1px solid #303036; border-radius:20px; box-shadow:0 24px 60px rgba(0,0,0,.6);
+}
+.screen {
+  position:relative; width:1024px; height:600px; background:var(--bg);
+  border-radius:12px; overflow:hidden; user-select:none;
+}
+.screen * { position:absolute; }
 
-  /* ---------- title bar ---------- */
-  .top { height:60px; flex:none; display:flex; align-items:center; gap:10px; padding:0 14px; }
-  .chip {
-    background:var(--card); border-radius:11px; height:40px; display:flex; align-items:center;
-    gap:8px; padding:0 12px; font-size:13px; color:var(--dim); cursor:pointer;
-  }
-  .chip b { color:var(--text); font-size:16px; font-weight:600; }
-  .chip small { display:block; font-size:10px; color:var(--dim2); line-height:1.1; }
-  .round { width:40px; height:40px; border-radius:11px; background:var(--card);
+/* ---------- title bar: 1024x60 ---------- */
+.titlebar { left:0; top:0; width:1024px; height:60px; background:rgba(255,255,255,.03); }
+.titlebar .hair { left:0; right:0; bottom:0; height:1px; background:var(--sep); }
+.tleft  { left:16px; top:8px; height:44px; display:flex; align-items:center; gap:10px; }
+.tright { right:16px; top:8px; height:44px; display:flex; align-items:center; gap:10px; }
+.tleft > *, .tright > * { position:relative; flex:none; }
+.btn44 { width:44px; height:44px; border-radius:11px; background:var(--fill1);
+         display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.btn44:active { background:var(--fill2); }
+.btn44 img { width:24px; height:24px; object-fit:contain; position:relative; }
+.statedot { width:10px; height:10px; border-radius:5px; background:var(--green); }
+.statedot.pour { background:var(--tint); animation:blink 1.1s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+.statetext { font-size:17px; font-weight:500; color:var(--label); white-space:nowrap; line-height:1.15; }
+.tank { height:44px; border-radius:11px; background:var(--fill1); display:flex; align-items:center;
+        gap:8px; padding:0 12px; cursor:pointer; }
+.tank > * { position:relative; }
+.tankglyph { width:17px; height:22px; }
+.tankglyph .cap { left:5px; top:0; width:7px; height:3px; border-radius:1.2px;
+                  background:var(--water); opacity:.8; }
+.tankglyph .body { left:0; top:5px; width:17px; height:17px; border-radius:4px;
+                   border:1.4px solid var(--water); overflow:hidden; }
+.tankglyph .fill { left:0; right:0; bottom:1.4px; background:var(--water);
+                   opacity:.92; border-radius:3px; transition:height .26s; }
+.tankpct { font-size:15px; font-weight:600; color:var(--label); }
+.scalechip { width:112px; height:44px; border-radius:11px; background:var(--fill1); cursor:pointer; }
+.scalechip:active { background:var(--fill2); }
+.scaleglyph { left:12px; top:13px; width:24px; height:18px; }
+.scalepip { left:32px; top:9px; width:9px; height:9px; border-radius:4.5px;
+            border:1.5px solid var(--bg); background:rgba(255,255,255,.3); }
+.scalepip.on { background:var(--scaleGreen); }
+.scalelabel { left:46px; right:10px; top:0; height:44px; display:flex; align-items:center;
+              font-size:13px; font-weight:500; color:var(--label2); white-space:nowrap; }
+.scalelabel.on { font-size:15px; font-weight:600; color:var(--label); }
+.badge { right:5px; top:5px; min-width:17px; height:17px; border-radius:8.5px; background:var(--tint);
+         color:#17120B; font-size:10px; font-weight:700; display:flex; align-items:center;
+         justify-content:center; padding:0 4px; }
+.tempchip { width:84px; height:44px; border-radius:11px; background:var(--fill1); cursor:pointer; }
+.tempchip .cap { left:12px; top:6px; font-size:11px; color:var(--label2); }
+.tempchip .val { left:12px; top:19px; font-size:20px; font-weight:600; color:var(--label); }
+.burger { width:44px; height:44px; border-radius:11px; display:flex; align-items:center;
+          justify-content:center; cursor:pointer; }
+.burger:active { background:var(--fill2); }
+.burger div { position:relative; }
+.burger i { display:block; position:relative; width:22px; height:2px; border-radius:1px;
+            background:var(--label2); margin:3px 0; }
+
+/* ---------- page area: 1024x432 at y 60 ---------- */
+.page { left:0; top:60px; width:1024px; height:432px; overflow:hidden; }
+.view { left:0; top:0; width:1024px; height:432px; display:none; }
+.view.on { display:block; }
+
+/* --- Pro: left rail --- */
+.rail { left:20px; top:10px; width:260px; height:418px; }
+.railhead { left:0; top:0; width:260px; height:34px; }
+.railhead .t { left:4px; top:8px; font-size:17px; font-weight:600; color:var(--label); }
+.railhead .c { right:4px; top:11px; font-size:12px; color:var(--label2); }
+.raillist { left:0; top:34px; width:260px; height:328px; overflow:hidden; }
+.prow { left:0; width:260px; height:68px; }
+.pcard { left:0; top:0; width:260px; height:68px; border-radius:18px; background:var(--fill1);
+         cursor:pointer; transition:background .14s; }
+.pcard:active { background:var(--fill2); }
+.pcard.sel { background:var(--tint); }
+.ptok { left:12px; top:14px; width:40px; height:40px; border-radius:20px; background:rgba(255,255,255,.08);
+        display:flex; align-items:center; justify-content:center; }
+.pcard.sel .ptok { background:rgba(23,18,11,.18); }
+.ptok img { width:22px; height:22px; object-fit:contain; position:relative; }
+.pname { left:64px; top:14px; width:122px; font-size:17px; font-weight:500; color:var(--label);
+         white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.psub  { left:64px; top:36px; width:122px; font-size:12px; color:var(--label2); white-space:nowrap; }
+.pcard.sel .pname { color:var(--onTint); }
+.pcard.sel .psub  { color:var(--onTintDim); }
+.pedit { right:10px; top:14px; width:40px; height:40px; border-radius:14px; background:rgba(255,255,255,.10);
+         display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.pcard.sel .pedit { background:rgba(23,18,11,.16); }
+.pedit svg { position:relative; }
+.newbtn { left:0; bottom:0; width:260px; height:48px; border-radius:16px; border:1.5px solid var(--sep);
+          display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:600;
+          color:var(--tint); cursor:pointer; }
+
+/* --- Pro: right pane --- */
+.pane { left:296px; top:10px; width:708px; height:418px; }
+.pane .head { left:0; top:0; width:708px; height:40px; }
+.nmrow { left:0; top:2px; display:flex; align-items:baseline; gap:12px; }
+.nmrow > * { position:relative; }
+.dname { font-size:28px; font-weight:600; color:var(--label); white-space:nowrap; }
+.dclock { font-size:28px; font-weight:600; color:var(--tint); white-space:nowrap; display:none; }
+.modesw { width:300px; height:38px; border-radius:12px; background:rgba(255,255,255,.07); }
+.pane .modesw { right:0; top:1px; }
+.modesw .seg { top:3px; height:32px; border-radius:9px; display:flex; align-items:center;
+               justify-content:center; font-size:14px; font-weight:500; color:var(--label2); cursor:pointer; }
+.modesw .seg.on { background:var(--tint); color:var(--onTint); font-weight:600; }
+.modesw .s0 { left:4px;   width:128px; }
+.modesw .s1 { left:132px; width:82px; }
+.modesw .s2 { left:214px; width:82px; }
+
+.strip { left:0; top:48px; width:708px; height:66px; }
+.metric { top:0; height:66px; border-radius:16px; background:var(--fill1); }
+.metric .cap { left:14px; top:12px; font-size:12px; color:var(--label2); white-space:nowrap; }
+.metric .vrow { left:14px; top:28px; display:flex; align-items:baseline; gap:3px; }
+.metric .vrow > * { position:relative; }
+.metric .val { font-size:22px; font-weight:600; color:var(--label); }
+.metric .unit { font-size:12px; color:var(--label2); }
+.m1 { left:0;   width:130px; }
+.m2 { left:138px; width:130px; }
+.stopcard { left:276px; top:0; width:284px; height:66px; border-radius:16px; background:var(--fill1);
+            cursor:pointer; }
+.stopcard:active { background:var(--fill2); }
+.stopcard .cap { left:14px; top:12px; font-size:12px; color:var(--label2); }
+.stopcard .val { left:14px; top:28px; font-size:22px; font-weight:600; color:var(--label); }
+.sqbtn { top:0; width:66px; height:66px; border-radius:16px; background:var(--fill1); cursor:pointer;
+         display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+.sqbtn:active { background:var(--fill2); }
+.sqbtn span { position:relative; font-size:10px; color:var(--label2); }
+.sqbtn svg { position:relative; }
+.b1 { left:568px; } .b2 { left:642px; }
+
+.pourstrip { left:0; top:48px; width:708px; height:66px; display:none; }
+.pourcap { left:0; top:0; font-size:12px; color:var(--label2); }
+.pourread { right:0; top:-2px; font-size:17px; font-weight:500; color:var(--label); }
+.pourbar { left:0; top:24px; width:708px; height:8px; border-radius:4px; background:rgba(255,255,255,.08); }
+.pourbar i { left:0; top:0; height:8px; border-radius:4px; background:var(--tint); width:0; }
+.pourlegend { left:0; top:42px; height:20px; display:flex; align-items:center; gap:8px; }
+.pourlegend .it { position:relative; display:flex; align-items:center; gap:6px; padding-right:10px; }
+.pourlegend .dot { position:relative; width:8px; height:8px; border-radius:4px; }
+.pourlegend .lb { position:relative; font-size:13px; color:var(--label2); }
+.pourlegend .vl { position:relative; font-size:15px; font-weight:600; color:var(--label); }
+
+.chartcard { left:0; top:124px; width:708px; height:294px; border-radius:18px; background:var(--fill1); }
+.charthead { left:14px; top:0; width:680px; height:30px; }
+.charthead .ttl { left:0; top:8px; font-size:13px; font-weight:500; color:var(--label2); }
+.scaleread { left:62px; top:0; height:30px; display:flex; align-items:center; gap:8px; }
+.scaleread > * { position:relative; flex:none; }
+.scaleread .dot { width:8px; height:8px; border-radius:4px; background:rgba(255,255,255,.25); }
+.scaleread .dot.on { background:var(--scaleGreen); }
+.scaleread .w { font-size:12px; color:var(--label2); white-space:nowrap; }
+.scaleread .w.on { font-size:15px; font-weight:600; color:var(--label); }
+.scaleread .f { font-size:12px; color:var(--label2); display:none; }
+.tare { width:58px; height:26px; border-radius:9px; background:rgba(255,255,255,.10); display:flex;
+        align-items:center; justify-content:center; font-size:13px; font-weight:500; color:var(--label);
+        cursor:pointer; opacity:.35; }
+.tare.on { opacity:1; }
+.legend { right:0; top:0; height:30px; display:flex; align-items:center; gap:14px; }
+.legend .it { position:relative; display:flex; align-items:center; gap:5px; }
+.legend .sw { position:relative; width:8px; height:8px; border-radius:2px; }
+.legend .lb { position:relative; font-size:12px; color:var(--label2); }
+canvas.plot { left:6px; top:30px; }
+
+/* --- Quick --- */
+.qhead { left:20px; top:10px; width:984px; height:44px; }
+.qhead .t { left:0; top:9px; font-size:22px; font-weight:600; color:var(--label); }
+.qhead .modesw { right:0; top:3px; }
+.qgrid { left:20px; top:60px; width:984px; height:366px; overflow:hidden; }
+.qcell { width:328px; height:158px; }
+.qcard { left:5px; top:5px; width:318px; height:148px; border-radius:20px; background:var(--fill1);
+         cursor:pointer; transition:transform .11s, background .11s; }
+.qcard:active { background:var(--fill2); transform:scale(.98); }
+.qtok { left:18px; top:18px; width:44px; height:44px; border-radius:22px; background:rgba(255,255,255,.08);
+        display:flex; align-items:center; justify-content:center; }
+.qtok img { width:24px; height:24px; position:relative; object-fit:contain; }
+.qname { left:18px; top:76px; width:282px; font-size:20px; font-weight:500; color:var(--label);
+         white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.qvrow { left:18px; bottom:16px; display:flex; align-items:baseline; gap:4px; }
+.qvrow > * { position:relative; }
+.qval { font-size:22px; font-weight:600; color:var(--label2); }
+.qunit { font-size:13px; color:var(--label2); }
+.qm { right:18px; bottom:16px; font-size:12px; font-weight:700; color:var(--label2); }
+
+.ringpage { left:0; top:0; width:1024px; height:432px; display:none; }
+.ringname { left:56px; top:14px; width:250px; text-align:center; font-size:22px; font-weight:600; }
+.ring { left:56px; top:99px; width:250px; height:250px; }
+.ringsecs { left:0; top:88px; width:250px; text-align:center; font-size:64px; font-weight:600;
+            color:var(--label); }
+.ringcap { left:0; top:166px; width:250px; text-align:center; font-size:14px; color:var(--label2); }
+.pgrid { left:346px; top:62px; width:546px; height:308px; }
+.pitem { width:268px; height:96px; border-radius:18px; background:var(--fill1); }
+.pitem .dot { left:16px; top:18px; width:8px; height:8px; border-radius:4px; background:var(--label2); }
+.pitem .lb { left:32px; top:13px; right:16px; font-size:13px; color:var(--label2); }
+.pitem .vl { right:40px; bottom:10px; font-size:34px; font-weight:600; color:var(--label); }
+.pitem .un { right:16px; bottom:19px; font-size:13px; color:var(--label2); }
+
+/* --- Manual --- */
+.mback { left:20px; top:3px; width:58px; height:58px; border-radius:29px; background:var(--fill1);
+         display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.mback:active { background:var(--fill2); }
+.mback svg { position:relative; }
+.mtitle { left:92px; top:21px; width:64px; font-size:20px; font-weight:600; color:var(--label2);
+          white-space:nowrap; overflow:hidden; }
+.stopchip { left:166px; top:13px; width:164px; height:38px; border-radius:12px;
+            background:rgba(255,255,255,.07); cursor:pointer; }
+.stopchip .k { left:12px; top:11px; font-size:13px; color:var(--label2); }
+.stopchip .v { left:48px; top:10px; font-size:15px; font-weight:600; color:var(--label); }
+.stopchip svg { right:12px; top:12px; }
+.mmode { left:340px; top:13px; }
+.mseg { left:650px; top:13px; width:190px; height:38px; border-radius:12px; background:rgba(255,255,255,.07); }
+.mseg .s { top:3px; width:91px; height:32px; border-radius:9px; display:flex; align-items:center;
+           justify-content:center; font-size:14px; font-weight:500; color:var(--label2); cursor:pointer; }
+.mseg .sa { left:4px; } .mseg .sb { left:95px; }
+.mseg .s.onflow { background:var(--red); color:#fff; font-weight:600; }
+.mseg .s.onpres { background:var(--blue); color:#fff; font-weight:600; }
+.mchart { left:20px; top:62px; width:820px; height:278px; border-radius:18px; background:var(--fill1); }
+.mreads { left:20px; top:348px; width:820px; height:74px; }
+.rtile { top:0; width:150px; height:74px; border-radius:16px; background:var(--fill1); }
+.rtile .dot { left:14px; top:16px; width:8px; height:8px; border-radius:4px; }
+.rtile .cap { left:30px; top:12px; font-size:12px; color:var(--label2); }
+.rtile .val { left:14px; bottom:8px; font-size:26px; font-weight:600; color:var(--label); }
+.btile { left:632px; top:0; width:188px; height:74px; border-radius:16px; background:var(--fill1); }
+.btile .cap { left:14px; top:10px; font-size:12px; color:var(--label2); }
+.stepbtn { bottom:10px; width:34px; height:34px; border-radius:17px; background:rgba(255,255,255,.16);
            display:flex; align-items:center; justify-content:center; cursor:pointer; }
-  .clock { font-size:13px; line-height:1.15; }
-  .dot { width:7px; height:7px; border-radius:50%; background:#3a3a42; }
-  .spacer { flex:1; }
-  .badge { position:relative; }
-  .badge i { position:absolute; top:-4px; right:-4px; width:16px; height:16px; border-radius:50%;
-             background:var(--amber); color:#17120b; font-size:10px; font-weight:700; font-style:normal;
-             display:flex; align-items:center; justify-content:center; }
-  .burger span { display:block; width:18px; height:2px; background:var(--text); margin:3px 0; border-radius:2px; }
+.stepbtn:active { background:rgba(255,255,255,.24); }
+.stepbtn b { position:relative; display:block; width:13px; height:2px; border-radius:1px;
+             background:var(--label); }
+.stepbtn.plus b { background:var(--tint); }
+.stepbtn.plus b:after { content:''; position:absolute; left:5.5px; top:-5.5px; width:2px; height:13px;
+                        border-radius:1px; background:var(--tint); }
+.btile .num { left:58px; bottom:16px; width:72px; text-align:center; font-size:20px; font-weight:600; }
 
-  /* ---------- body ---------- */
-  .body { flex:1; display:flex; min-height:0; }
-  .side { width:280px; flex:none; padding:8px 14px 0; display:flex; flex-direction:column; }
-  .side h2 { font-size:14px; margin:4px 2px 10px; display:flex; justify-content:space-between;
-             color:var(--text); font-weight:600; }
-  .side h2 em { font-style:normal; color:var(--dim2); font-size:11px; }
-  .prof {
-    background:var(--card); border-radius:14px; height:62px; margin-bottom:10px; display:flex;
-    align-items:center; gap:12px; padding:0 10px 0 12px; cursor:pointer; transition:background .12s;
-  }
-  .prof:hover { background:var(--card2); }
-  .prof.sel { background:var(--amber); color:#1b1304; }
-  .prof .ic { width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.07);
-              display:flex; align-items:center; justify-content:center; flex:none; }
-  .prof.sel .ic { background:rgba(0,0,0,.12); }
-  .prof .nm { flex:1; min-width:0; }
-  .prof .nm b { display:block; font-size:15px; font-weight:500; }
-  .prof .nm span { font-size:11.5px; opacity:.72; }
-  .prof .pencil { width:30px; height:30px; border-radius:8px; background:rgba(255,255,255,.06);
-                  display:flex; align-items:center; justify-content:center; flex:none; }
-  .prof.sel .pencil { background:rgba(0,0,0,.14); }
-  .newprof { margin-top:4px; border:1px solid var(--line); border-radius:14px; height:46px;
-             display:flex; align-items:center; justify-content:center; gap:7px; color:var(--amber);
-             font-size:14px; cursor:pointer; }
+.fader { right:20px; top:10px; width:148px; height:412px; border-radius:26px; background:var(--fill1); }
+.fader .ttl { left:0; top:16px; width:148px; text-align:center; font-size:12px; color:var(--label2); }
+.fader .big { left:0; top:30px; width:148px; text-align:center; font-size:34px; font-weight:600; }
+.fader .un { left:0; top:74px; width:148px; text-align:center; font-size:12px; color:var(--label2); }
+.ticks { left:14px; top:100px; width:30px; height:290px; }
+.ticks div { width:30px; text-align:right; font-size:11px; color:var(--label3); }
+.track { right:18px; top:100px; width:66px; height:290px; border-radius:20px; background:rgba(0,0,0,.35);
+         overflow:hidden; cursor:pointer; touch-action:none; }
+.track .fl { left:0; right:0; bottom:0; background:var(--blue); opacity:.85; transition:height .09s; }
+.track .tk { left:0; right:0; height:1px; background:rgba(255,255,255,.10); }
+.handle { right:10px; width:82px; height:34px; border-radius:12px; background:var(--label);
+          display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+          transition:top .09s; pointer-events:none; }
+.handle i { position:relative; display:block; width:26px; height:2px; border-radius:1px;
+            background:rgba(23,18,11,.35); }
 
-  .pane { flex:1; min-width:0; padding:8px 14px 0 0; display:flex; flex-direction:column; }
-  .panehead { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
-  .panehead h3 { margin:0; font-size:26px; font-weight:600; }
-  .panehead .secs { color:var(--amber); font-size:22px; font-weight:600; }
-  .tabs { margin-left:auto; display:flex; background:var(--card); border-radius:11px; padding:3px; }
-  .tabs button { border:0; background:none; color:var(--dim); font:inherit; font-size:14px;
-                 padding:7px 20px; border-radius:9px; cursor:pointer; }
-  .tabs button.on { background:var(--amber); color:#1b1304; font-weight:600; }
+/* ---------- dock: 1024x108 at y 492 ---------- */
+.dock { left:0; top:492px; width:1024px; height:108px; background:rgba(255,255,255,.03); }
+.dock .hair { left:0; top:0; right:0; height:1px; background:var(--sep); }
+.dockrow { left:20px; top:22px; height:72px; width:984px; }
+.dk { top:0; height:72px; border-radius:24px; background:var(--fill1); cursor:pointer;
+      transition:transform .11s, width .18s cubic-bezier(.33,1,.68,1), background .14s, left .18s cubic-bezier(.33,1,.68,1); }
+.dk:active { transform:scale(.975); background:var(--fill2); }
+.dk.active { background:var(--tint); }
+.dk.off { opacity:.35; pointer-events:none; }
+.dk .ic { object-fit:contain; }
+.dkwide .ic { left:20px; top:24px; width:26px; height:24px; }
+.dkwide .t1 { left:58px; top:16px; font-size:17px; font-weight:500; color:var(--label); white-space:nowrap; }
+.dkwide .t2 { left:58px; top:39px; font-size:13px; color:var(--label2); white-space:nowrap; }
+.dk.active .t1 { color:var(--onTint); }
+.dk.active .t2 { color:var(--onTintDim); }
+.dknarrow .ic { left:30px; top:16px; width:24px; height:22px; }
+.dknarrow .t2 { left:0; top:42px; width:84px; text-align:center; font-size:11px; color:var(--label2); }
+.dk.active.dknarrow .t2 { color:var(--onTint); }
+.dkprog { left:3px; right:3px; bottom:3px; height:3px; border-radius:1.5px;
+          background:rgba(23,18,11,.25); display:none; }
+.dk.active .dkprog { display:block; }
+.dkprog i { left:0; top:0; height:3px; border-radius:1.5px; background:var(--onTint); width:0; }
+.action { top:0; width:270px; height:72px; border-radius:24px; background:var(--tint); cursor:pointer;
+          display:flex; align-items:center; justify-content:center; gap:10px;
+          transition:transform .11s, left .18s cubic-bezier(.33,1,.68,1); }
+.action:active { transform:scale(.975); }
+.action.run { background:transparent; border:2px solid var(--tint); }
+.action > * { position:relative; }
+.action .lbl { font-size:22px; font-weight:600; color:var(--onTint); }
+.action.run .lbl { color:var(--tint); }
+.action .bar { position:absolute; left:16px; right:16px; bottom:10px; height:4px; border-radius:2px;
+               background:rgba(255,255,255,.12); display:none; }
+.action.run .bar { display:block; }
+.action .bar i { left:0; top:0; height:4px; border-radius:2px; background:var(--tint); width:0; }
 
-  .tiles { display:flex; gap:10px; margin-bottom:10px; }
-  .tile { background:var(--card); border-radius:13px; padding:9px 13px; min-height:56px; }
-  .tile small { display:block; font-size:11px; color:var(--dim); margin-bottom:1px; }
-  .tile b { font-size:19px; font-weight:600; }
-  .tile b u { text-decoration:none; font-size:11px; color:var(--dim); font-weight:400; }
-  .tile.grow { flex:1; }
-  .tile.sq { width:62px; display:flex; flex-direction:column; align-items:center; justify-content:center;
-             gap:3px; font-size:10px; color:var(--dim); cursor:pointer; }
-
-  .vol { display:flex; justify-content:space-between; font-size:12px; color:var(--dim); margin-bottom:4px; }
-  .bar { height:4px; background:var(--card); border-radius:3px; overflow:hidden; margin-bottom:8px; }
-  .bar i { display:block; height:100%; width:0; background:var(--amber); border-radius:3px; }
-  .live { display:flex; gap:18px; font-size:13px; margin-bottom:8px; flex-wrap:wrap; }
-  .live span { color:var(--dim); }
-  .live b { color:var(--text); font-weight:600; }
-  .key { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; }
-
-  .chartbox { flex:1; background:var(--card); border-radius:14px; padding:10px 12px 6px;
-              display:flex; flex-direction:column; min-height:0; }
-  .chartbar { display:flex; align-items:center; gap:10px; font-size:12px; color:var(--dim); margin-bottom:4px; }
-  .chartbar .tare { background:var(--card2); border:0; color:var(--dim); font:inherit; font-size:11.5px;
-                    padding:4px 10px; border-radius:7px; cursor:pointer; }
-  .legend { margin-left:auto; display:flex; gap:12px; font-size:11px; color:var(--dim); }
-  canvas { flex:1; width:100%; min-height:0; display:block; }
-
-  /* ---------- dock ---------- */
-  .dock { height:96px; flex:none; display:flex; align-items:center; gap:10px; padding:0 14px;
-          background:#0c0c0e; border-top:1px solid #16161a; }
-  .dk { background:var(--card); border-radius:14px; height:68px; display:flex; align-items:center;
-        justify-content:center; gap:9px; padding:0 16px; cursor:pointer; font-size:14px; color:var(--text); }
-  .dk small { display:block; font-size:11px; color:var(--dim); }
-  .dk.busy { background:var(--amber); color:#1b1304; }
-  .dk.busy small { color:rgba(0,0,0,.6); }
-  .start { flex:1; background:var(--amber); color:#1b1304; font-size:19px; font-weight:600;
-           justify-content:center; position:relative; overflow:hidden; }
-  .start.run { background:transparent; border:2px solid var(--amber); color:var(--amber); }
-  .start .prog { position:absolute; left:14px; right:14px; bottom:10px; height:3px;
-                 background:rgba(227,162,60,.25); border-radius:2px; display:none; }
-  .start.run .prog { display:block; }
-  .start .prog i { display:block; height:100%; width:0; background:var(--amber); border-radius:2px; }
-
-  /* ---------- quick + manual ---------- */
-  .quick { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; align-content:start; }
-  .qt { background:var(--card); border-radius:14px; padding:14px 16px; cursor:pointer; }
-  .qt b { display:block; font-size:17px; font-weight:500; margin-bottom:2px; }
-  .qt span { font-size:12px; color:var(--dim); }
-  .manual { flex:1; display:flex; gap:14px; min-height:0; padding-bottom:10px; }
-  .fader { width:92px; background:var(--card); border-radius:14px; position:relative; cursor:pointer;
-           overflow:hidden; }
-  .fader i { position:absolute; left:0; right:0; bottom:0; background:var(--flow); opacity:.8; }
-  .fader u { position:absolute; top:10px; left:0; right:0; text-align:center; font-size:11px;
-             color:var(--dim); text-decoration:none; z-index:1; }
-
-  footer { color:var(--dim2); font-size:12px; text-align:center; padding:6px 16px 36px; max-width:70ch; }
-  footer a { color:var(--dim); }
+footer { color:#6a6a73; font-size:12px; text-align:center; padding:4px 16px 34px; max-width:72ch; }
+footer a { color:#8c8c95; }
 </style>
 </head>
 <body>
 
 <div class="pagehead">
   <h1>Mr. Cafe H8 — the new interface</h1>
-  <p>A walkthrough of the screen I built for my espresso machine. Press Start.</p>
+  <p>The screen I built for my espresso machine, rebuilt here in HTML. Press Start.</p>
 </div>
 
 <div class="fit" id="fit">
  <div class="bezel" id="bezel">
-  <div class="screen">
+  <div class="screen" id="screen">
 
-    <div class="top">
-      <div class="round" title="Language">🌐</div>
-      <div class="dot" id="statusDot"></div>
-      <div class="clock">18:25<br>2026/09/12</div>
-      <div class="chip"><span>🔋</span><b>100%</b></div>
-      <div class="spacer"></div>
-      <div class="chip" id="scaleChip"><span>⚖︎</span><b id="scaleRead">0.0 g</b></div>
-      <div class="round badge" title="Alarms">🔔<i>2</i></div>
-      <div class="chip"><span><small>Brew Temp</small><b id="brewTemp">93.0°</b></span></div>
-      <div class="chip"><span><small>Steam</small><b>124.0°</b></span></div>
-      <div class="round burger"><div><span></span><span></span><span></span></div></div>
+    <div class="titlebar">
+      <div class="hair"></div>
+      <div class="tleft">
+        <div class="btn44"><img src="icon/language.png" alt=""></div>
+        <div class="statedot" id="statedot"></div>
+        <div class="statetext" id="statetext">18:25<br>2026/09/12</div>
+        <div class="tank">
+          <div class="tankglyph">
+            <div class="cap"></div>
+            <div class="body"><div class="fill" style="height:13px"></div></div>
+          </div>
+          <div class="tankpct">100%</div>
+        </div>
+      </div>
+      <div class="tright">
+        <div class="scalechip" id="scalechip">
+          <canvas class="scaleglyph" id="scaleglyph" width="48" height="36"></canvas>
+          <div class="scalepip" id="scalepip"></div>
+          <div class="scalelabel" id="scalelabel">Scale</div>
+        </div>
+        <div class="btn44"><img src="icon/info.svg" alt=""><div class="badge">2</div></div>
+        <div class="tempchip"><div class="cap">Brew Temp</div><div class="val" id="brewval">93.0°</div></div>
+        <div class="tempchip"><div class="cap">Steam</div><div class="val">124.0°</div></div>
+        <div class="burger"><div><i></i><i></i><i></i></div></div>
+      </div>
     </div>
 
-    <div class="body">
-      <aside class="side">
-        <h2>Profiles <em id="profCount">4 / 20</em></h2>
-        <div id="profList"></div>
-        <div class="newprof">+ Create Profile</div>
-      </aside>
+    <div class="page">
 
-      <main class="pane">
-        <div class="panehead">
-          <h3 id="title">Espresso</h3>
-          <div class="secs" id="secs"></div>
-          <div class="tabs">
-            <button data-tab="quick">Quick</button>
-            <button data-tab="pro" class="on">Pro</button>
-            <button data-tab="manual">Manual</button>
-          </div>
+      <!-- ---------- Pro ---------- -->
+      <div class="view on" id="vPro">
+        <div class="rail">
+          <div class="railhead"><div class="t">Profiles</div><div class="c" id="profCount">4 / 20</div></div>
+          <div class="raillist" id="raillist"></div>
+          <div class="newbtn">+&nbsp;&nbsp;Create Profile</div>
         </div>
 
-        <div id="viewPro" style="flex:1;display:flex;flex-direction:column;min-height:0">
-          <div class="tiles">
-            <div class="tile"><small>Total Water Volume</small><b id="tVol">36<u> mL</u></b></div>
-            <div class="tile"><small>Time</small><b id="tTime">28<u> s</u></b></div>
-            <div class="tile grow"><small>Stop by</small><b id="tStop">Volume</b></div>
-            <div class="tile sq">🕘<span>History</span></div>
-            <div class="tile sq">✎</div>
-          </div>
-          <div id="runRow" style="display:none">
-            <div class="vol"><span>Current Vol</span><span id="volRead">0 mL / 36 mL</span></div>
-            <div class="bar"><i id="volBar"></i></div>
-            <div class="live">
-              <span><i class="key" style="background:#4da3ff"></i>Pres <b id="lPres">0.0 bar</b></span>
-              <span><i class="key" style="background:#ff5a5f"></i>Flow <b id="lFlow">0.0 mL/s</b></span>
-              <span><i class="key" style="background:#e8e8ea"></i>Temp <b id="lTemp">0.0 °C</b></span>
-              <span><i class="key" style="background:#7bd88f"></i>Weight <b id="lWt">0.0 g</b></span>
+        <div class="pane">
+          <div class="head">
+            <div class="nmrow"><div class="dname" id="dname">Espresso</div>
+              <div class="dclock" id="dclock">0 s</div></div>
+            <div class="modesw">
+              <div class="seg s0" data-tab="quick">Quick</div>
+              <div class="seg s1 on" data-tab="pro">Pro</div>
+              <div class="seg s2" data-tab="manual">Manual</div>
             </div>
           </div>
-          <div class="chartbox">
-            <div class="chartbar">
-              <span>Analysis</span>
-              <i class="key" style="background:#7bd88f"></i><b id="chartWt" style="color:#f1f1f4">0.0 g</b>
-              <button class="tare" id="tareBtn">Tare</button>
-              <div class="legend">
-                <span><i class="key" style="background:#4da3ff"></i>Pres</span>
-                <span><i class="key" style="background:#ff5a5f"></i>Flow</span>
-                <span><i class="key" style="background:#e8e8ea"></i>Temp</span>
-                <span><i class="key" style="background:#7bd88f"></i>Weight</span>
+
+          <div class="strip" id="strip">
+            <div class="metric m1"><div class="cap">Total Water Volume</div>
+              <div class="vrow"><div class="val" id="mVol">36</div><div class="unit">mL</div></div></div>
+            <div class="metric m2"><div class="cap">Time</div>
+              <div class="vrow"><div class="val" id="mTime">28</div><div class="unit">s</div></div></div>
+            <div class="stopcard">
+              <div class="cap">Stop by</div><div class="val" style="left:14px;top:28px">Volume</div>
+              <svg style="right:16px;top:26px" width="8" height="14" viewBox="0 0 8 14" fill="none">
+                <path d="M1 1 L7 7 L1 13" stroke="#8F8A84" stroke-width="2" stroke-linecap="round"
+                      stroke-linejoin="round"/></svg>
+            </div>
+            <div class="sqbtn b1">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <path d="M11 2a9 9 0 1 1 -8.4 12.2" stroke="#F5F1EC" stroke-width="2" stroke-linecap="round"/>
+                <path d="M11 6 L11 11.5 L15 13.5" stroke="#F5F1EC" stroke-width="2" stroke-linecap="round"
+                      stroke-linejoin="round"/></svg>
+              <span>History</span>
+            </div>
+            <div class="sqbtn b2">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M4 20h4L19 9l-4-4L4 16v4z" stroke="#F5F1EC" stroke-width="1.8"
+                      stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+
+          <div class="pourstrip" id="pourstrip">
+            <div class="pourcap">Current Vol</div>
+            <div class="pourread" id="pourread">0 mL / 36 mL</div>
+            <div class="pourbar"><i id="pourfill"></i></div>
+            <div class="pourlegend" id="pourlegend"></div>
+          </div>
+
+          <div class="chartcard">
+            <div class="charthead">
+              <div class="ttl" id="chartttl">Analysis</div>
+              <div class="scaleread">
+                <div class="dot" id="srdot"></div>
+                <div class="w" id="srw">Scale not connected</div>
+                <div class="f" id="srf">0.0 g/s</div>
+                <div class="tare" id="tarebtn">Tare</div>
               </div>
+              <div class="legend" id="legend"></div>
             </div>
-            <canvas id="plot"></canvas>
+            <canvas class="plot" id="plotPro" style="width:696px;height:258px"></canvas>
           </div>
         </div>
+      </div>
 
-        <div id="viewQuick" class="quick" style="display:none;flex:1"></div>
-
-        <div id="viewManual" class="manual" style="display:none">
-          <div class="chartbox" style="flex:1"><canvas id="plot2"></canvas></div>
-          <div class="fader" id="fader"><u>Flow</u><i style="height:40%"></i></div>
+      <!-- ---------- Quick ---------- -->
+      <div class="view" id="vQuick">
+        <div class="qhead">
+          <div class="t">Quick</div>
+          <div class="modesw">
+            <div class="seg s0 on" data-tab="quick">Quick</div>
+            <div class="seg s1" data-tab="pro">Pro</div>
+            <div class="seg s2" data-tab="manual">Manual</div>
+          </div>
         </div>
-      </main>
+        <div class="qgrid" id="qgrid"></div>
+
+        <div class="ringpage" id="ringpage">
+          <div class="ringname" id="ringname">Espresso</div>
+          <div class="ring">
+            <canvas id="ringcv" width="500" height="500" style="left:0;top:0;width:250px;height:250px"></canvas>
+            <div class="ringsecs" id="ringsecs">0.0</div>
+            <div class="ringcap">seconds</div>
+          </div>
+          <div class="pgrid" id="pgrid"></div>
+        </div>
+      </div>
+
+      <!-- ---------- Manual ---------- -->
+      <div class="view" id="vManual">
+        <div class="mback">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none">
+            <path d="M10 5 L4 11 L10 17 M4 11 H16 a4 4 0 0 1 4 4 v2" stroke="#F5F1EC" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="mtitle" id="mtitle"></div>
+        <div class="stopchip"><div class="k">Stop</div><div class="v">Off</div>
+          <svg width="8" height="14" viewBox="0 0 8 14" fill="none">
+            <path d="M1 1 L7 7 L1 13" stroke="#8F8A84" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round"/></svg>
+        </div>
+        <div class="modesw mmode">
+          <div class="seg s0" data-tab="quick">Quick</div>
+          <div class="seg s1" data-tab="pro">Pro</div>
+          <div class="seg s2 on" data-tab="manual">Manual</div>
+        </div>
+        <div class="mseg">
+          <div class="s sa" id="segFlow">Flow</div>
+          <div class="s sb onpres" id="segPres">Pres</div>
+        </div>
+        <div class="mchart">
+          <canvas class="plot" id="plotMan" style="left:6px;top:6px;width:808px;height:266px"></canvas>
+        </div>
+        <div class="mreads">
+          <div class="rtile" style="left:0"><div class="dot" style="background:var(--cPres)"></div>
+            <div class="cap">Pres</div><div class="val" id="rP">0.0 bar</div></div>
+          <div class="rtile" style="left:158px"><div class="dot" style="background:var(--cFlow)"></div>
+            <div class="cap">Flow</div><div class="val" id="rF">0.0 mL/s</div></div>
+          <div class="rtile" style="left:316px"><div class="dot" style="background:var(--cTemp)"></div>
+            <div class="cap">Temp</div><div class="val" id="rT">0.0 °C</div></div>
+          <div class="rtile" style="left:474px"><div class="dot" style="background:var(--tint)"></div>
+            <div class="cap">Current Vol</div><div class="val" id="rV">0 mL</div></div>
+          <div class="btile">
+            <div class="cap">Brew Temp</div>
+            <div class="stepbtn" style="left:12px" id="brewDown"><b></b></div>
+            <div class="num" id="brewNum">93 °C</div>
+            <div class="stepbtn plus" style="right:12px" id="brewUp"><b></b></div>
+          </div>
+        </div>
+        <div class="fader">
+          <div class="ttl" id="fttl">Pres</div>
+          <div class="big" id="fbig">9.0</div>
+          <div class="un" id="fun">bar</div>
+          <div class="ticks" id="ticks"></div>
+          <div class="track" id="track"><div class="fl" id="fl" style="height:70%"></div></div>
+          <div class="handle" id="handle"><i></i><i></i></div>
+        </div>
+      </div>
     </div>
 
     <div class="dock">
-      <div class="dk" data-run="8">💧 <span>Hot Water<small>200 mL · 90 °C</small></span></div>
-      <div class="dk" data-run="10">💧<small>300 mL</small></div>
-      <div class="dk" data-run="4">🚿<small>Rinse</small></div>
-      <div class="dk start" id="startBtn"><span id="startLabel">▶ Start</span><div class="prog"><i id="startProg"></i></div></div>
-      <div class="dk" data-run="12">♨︎<small>12 s</small></div>
-      <div class="dk" data-run="25">♨︎ <span>Steam<small>25 s</small></span></div>
+      <div class="hair"></div>
+      <div class="dockrow" id="dockrow">
+        <div class="dk dkwide" id="dkWater" style="left:0;width:196px">
+          <img class="ic" src="icon/water.png" alt="">
+          <div class="t1" id="dkWaterT1">Hot Water</div>
+          <div class="t2" id="dkWaterT2">200 mL · 90 °C</div>
+          <div class="dkprog"><i id="dkWaterP"></i></div>
+        </div>
+        <div class="dk dknarrow" id="dkWater2" style="left:210px;width:84px">
+          <img class="ic" src="icon/water.png" alt=""><div class="t2">300 mL</div>
+        </div>
+        <div class="dk dknarrow" id="dkRinse" style="left:308px;width:84px">
+          <img class="ic" src="icon/flush.png" alt=""><div class="t2" id="dkRinseT">Rinse</div>
+          <div class="dkprog"><i id="dkRinseP"></i></div>
+        </div>
+        <div class="action" id="action" style="left:406px">
+          <canvas id="actglyph" width="36" height="36" style="width:18px;height:18px"></canvas>
+          <div class="lbl" id="actlbl">Start</div>
+          <div class="bar"><i id="actbar"></i></div>
+        </div>
+        <div class="dk dknarrow" id="dkSteam1" style="left:690px;width:84px">
+          <img class="ic" src="icon/steam.png" alt=""><div class="t2">12 s</div>
+        </div>
+        <div class="dk dkwide" id="dkSteam2" style="left:788px;width:196px">
+          <img class="ic" src="icon/steam.png" alt="">
+          <div class="t1" id="dkSteam2T1">Steam</div>
+          <div class="t2" id="dkSteam2T2">25 s</div>
+          <div class="dkprog"><i id="dkSteam2P"></i></div>
+        </div>
+      </div>
     </div>
 
   </div>
@@ -244,55 +550,100 @@
 </div>
 
 <footer>
-  A lightweight rebuild of the interface, for showing it off. The machine's own software,
-  compiled to WebAssembly, is <a href="../demo/">here</a> — heavier, and the real thing.
-  Both simulate the pump, sensors and scale. <a href="../">About the project</a>
+  A rebuild of the interface in HTML and CSS, laid out at the machine's own pixel sizes.
+  The machine's actual software, compiled to WebAssembly, is <a href="../demo/">here</a>.
+  Both simulate the pump, the sensors and the scale. <a href="../">About the project</a>
 </footer>
 
 <script>
 (function () {
   'use strict';
-
-  var PROFILES = [
-    { name:'Espresso',   vol:36,  time:28, note:'',       pres:9.0, temp:93 },
-    { name:'Lungo',      vol:90,  time:35, note:'',       pres:7.5, temp:92 },
-    { name:'Americano',  vol:150, time:40, note:'',       pres:6.5, temp:94 },
-    { name:'Flat white', vol:60,  time:30, note:'Manual', pres:8.0, temp:93 }
-  ];
-  var sel = 0;
   var $ = function (id) { return document.getElementById(id); };
 
-  function drawProfiles() {
-    var list = $('profList');
-    list.innerHTML = '';
-    PROFILES.forEach(function (p, i) {
-      var d = document.createElement('div');
-      d.className = 'prof' + (i === sel ? ' sel' : '');
-      d.innerHTML = '<div class="ic">☕</div><div class="nm"><b>' + p.name + '</b><span>' +
-                    p.vol + ' mL' + (p.note ? ' · ' + p.note : '') + '</span></div>' +
-                    '<div class="pencil">✎</div>';
-      d.addEventListener('click', function () {
-        if (shot.on) return;
-        sel = i; drawProfiles(); refresh(); shot.series = []; plot();
-      });
-      list.appendChild(d);
-    });
+  var PROFILES = [
+    { name:'Espresso',   vol:36,  time:28, manual:false, pres:9.0, temp:93 },
+    { name:'Lungo',      vol:90,  time:35, manual:false, pres:7.5, temp:92 },
+    { name:'Americano',  vol:150, time:40, manual:false, pres:6.5, temp:94 },
+    { name:'Flat white', vol:60,  time:30, manual:true,  pres:8.0, temp:93 }
+  ];
+  var sel = 0, tab = 'pro', pressureMode = true, faderFrac = 0.7, brewTemp = 93, scaleNow = 1;
+  var shot = { on:false, t0:0, last:0, t:0, vol:0, series:[], raf:0 };
+  var ONSET = 2.6;                       // the controller holds pressure until the group is hot
+  var dock = { water:0, rinse:0, steam:0, waterT:1, rinseT:1, steamT:1 };
+
+  // ---------- profile rail ----------
+  function drawRail() {
+    $('raillist').innerHTML = PROFILES.map(function (p, i) {
+      return '<div class="prow" style="top:' + (i * 74) + 'px">' +
+               '<div class="pcard' + (i === sel ? ' sel' : '') + '" data-i="' + i + '">' +
+                 '<div class="ptok"><img src="icon/coffee.svg" alt=""></div>' +
+                 '<div class="pname">' + p.name + '</div>' +
+                 '<div class="psub">' + p.vol + ' mL' + (p.manual ? '&nbsp;&nbsp;·&nbsp;&nbsp;Manual' : '') + '</div>' +
+                 '<div class="pedit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none">' +
+                   '<path d="M4 20h4L19 9l-4-4L4 16v4z" stroke="' + (i === sel ? '#17120B' : '#F5F1EC') +
+                   '" stroke-width="1.8" stroke-linejoin="round" opacity=".8"/></svg></div>' +
+               '</div></div>';
+    }).join('');
     $('profCount').textContent = PROFILES.length + ' / 20';
+    Array.prototype.forEach.call($('raillist').querySelectorAll('.pcard'), function (c) {
+      c.addEventListener('click', function () {
+        if (shot.on) return;
+        sel = +c.getAttribute('data-i'); shot.series = [];
+        drawRail(); syncProfile(); paint();
+      });
+    });
   }
 
-  function refresh() {
+  function syncProfile() {
     var p = PROFILES[sel];
-    $('title').textContent = p.name;
-    $('tVol').innerHTML = p.vol + '<u> mL</u>';
-    $('tTime').innerHTML = p.time + '<u> s</u>';
-    $('brewTemp').textContent = p.temp.toFixed(1) + '°';
-    $('volRead').textContent = '0 mL / ' + p.vol + ' mL';
+    $('dname').textContent = p.name;
+    $('mVol').textContent = p.vol;
+    $('mTime').textContent = p.time;
+    brewTemp = p.temp; syncBrew();
+    $('pourread').textContent = '0 mL / ' + p.vol + ' mL';
+    $('ringname').textContent = p.name;
   }
 
-  // ---------- the shot ----------
-  var shot = { on:false, started:0, last:0, series:[], vol:0, raf:0 };
-  var ONSET = 2.6;                        // the pump holds until the group is hot
+  // ---------- Quick ----------
+  function drawQuick() {
+    $('qgrid').innerHTML = PROFILES.map(function (p, i) {
+      var col = i % 3, row = (i / 3) | 0;
+      return '<div class="qcell" style="left:' + (col * 328) + 'px;top:' + (row * 158) + 'px">' +
+               '<div class="qcard" data-i="' + i + '">' +
+                 '<div class="qtok"><img src="icon/coffee.svg" alt=""></div>' +
+                 '<div class="qname">' + p.name + '</div>' +
+                 '<div class="qvrow"><div class="qval">' + p.vol + '</div>' +
+                 '<div class="qunit">mL</div></div>' +
+                 (p.manual ? '<div class="qm">M</div>' : '') +
+               '</div></div>';
+    }).join('');
+    Array.prototype.forEach.call($('qgrid').querySelectorAll('.qcard'), function (c) {
+      c.addEventListener('click', function () {
+        sel = +c.getAttribute('data-i'); drawRail(); syncProfile(); startShot();
+      });
+    });
+  }
 
+  var PITEMS = [
+    { lb:'Total Water Volume', un:'mL',   dot:'rgba(245,241,236,.56)' },
+    { lb:'Pres',               un:'bar',  dot:'#3E8BFF' },
+    { lb:'Flow',               un:'mL/s', dot:'#FF4F5A' },
+    { lb:'Temp',               un:'°C',   dot:'#C6CEDC' },
+    { lb:'Weight',             un:'g',    dot:'#8FD98F' },
+    { lb:'Time',               un:'s',    dot:'rgba(245,241,236,.56)' }
+  ];
+  function drawPItems() {
+    $('pgrid').innerHTML = PITEMS.map(function (it, i) {
+      var col = i % 2, row = (i / 2) | 0;
+      return '<div class="pitem" style="left:' + (col * 278) + 'px;top:' + (row * 106) + 'px">' +
+               '<div class="dot" style="background:' + it.dot + '"></div>' +
+               '<div class="lb">' + it.lb + '</div>' +
+               '<div class="vl" id="pv' + i + '">0</div>' +
+               '<div class="un">' + it.un + '</div></div>';
+    }).join('');
+  }
+
+  // ---------- the simulated shot ----------
   function values(t) {
     var p = PROFILES[sel];
     if (t < ONSET) return { pres:0.2, flow:0.1, temp:84 + t * 2.2, wt:0 };
@@ -307,171 +658,346 @@
 
   function startShot() {
     if (shot.on) { stopShot(); return; }
-    shot.on = true; shot.started = performance.now(); shot.last = shot.started;
-    shot.series = []; shot.vol = 0;
-    $('startBtn').classList.add('run');
-    $('startLabel').textContent = '■ Cancel';
-    $('runRow').style.display = '';
-    $('statusDot').style.background = '#e3a23c';
-    tick();
+    if (dock.water || dock.rinse || dock.steam) return;
+    shot.on = true; shot.t0 = performance.now(); shot.last = shot.t0;
+    shot.series = []; shot.vol = 0; shot.t = 0;
+    $('action').classList.add('run');
+    $('actlbl').textContent = 'Cancel';
+    $('strip').style.display = 'none';
+    $('pourstrip').style.display = 'block';
+    $('dclock').style.display = 'block';
+    $('statedot').classList.add('pour');
+    $('chartttl').textContent = 'Brew';
+    $('mtitle').style.color = 'var(--tint)';
+    if (tab === 'quick') { $('qgrid').style.display = 'none'; $('ringpage').style.display = 'block'; }
+    drawActionGlyph();
+    frame();
   }
   function stopShot() {
     shot.on = false;
     cancelAnimationFrame(shot.raf);
-    $('startBtn').classList.remove('run');
-    $('startLabel').textContent = '▶ Start';
-    $('secs').textContent = '';
-    $('startProg').style.width = '0';
-    $('statusDot').style.background = '#3a3a42';
+    $('action').classList.remove('run');
+    $('actlbl').textContent = 'Start';
+    $('strip').style.display = 'block';
+    $('pourstrip').style.display = 'none';
+    $('dclock').style.display = 'none';
+    $('statedot').classList.remove('pour');
+    $('chartttl').textContent = 'Analysis';
+    $('actbar').style.width = '0';
+    $('qgrid').style.display = 'block';
+    $('ringpage').style.display = 'none';
+    $('mtitle').style.color = 'var(--label2)';
+    $('statetext').innerHTML = '18:25<br>2026/09/12';
+    setScaleRead(0, 0);
+    drawActionGlyph();
   }
 
-  var lastDraw = 0;
-  function tick() {
+  var lastUi = 0;
+  function frame() {
     if (!shot.on) return;
-    var p = PROFILES[sel];
-    var now = performance.now();
-    var t = (now - shot.started) / 1000;
+    var p = PROFILES[sel], now = performance.now();
+    var t = (now - shot.t0) / 1000;
+    var dt = Math.min(0.25, (now - shot.last) / 1000);
+    shot.last = now; shot.t = t;
     var v = values(t);
-    var dt = Math.min(0.25, (now - shot.last) / 1000);     // real seconds, whatever the frame rate
-    shot.last = now;
     shot.series.push({ t:t, pres:v.pres, flow:v.flow, temp:v.temp, wt:v.wt });
     if (t > ONSET) shot.vol += v.flow * dt;
 
-    if (now - lastDraw > 60) {            // the numbers do not need 60 fps
-      lastDraw = now;
-      $('secs').textContent = Math.floor(t) + ' s';
-      $('volRead').textContent = Math.round(shot.vol) + ' mL / ' + p.vol + ' mL';
-      $('volBar').style.width = Math.min(100, shot.vol / p.vol * 100) + '%';
-      $('startProg').style.width = Math.min(100, t / p.time * 100) + '%';
-      $('lPres').textContent = v.pres.toFixed(1) + ' bar';
-      $('lFlow').textContent = v.flow.toFixed(1) + ' mL/s';
-      $('lTemp').textContent = v.temp.toFixed(1) + ' °C';
-      $('lWt').textContent = v.wt.toFixed(1) + ' g';
-      $('chartWt').textContent = v.wt.toFixed(1) + ' g';
-      $('scaleRead').textContent = v.wt.toFixed(1) + ' g';
-      plot();
+    if (now - lastUi > 60) {
+      lastUi = now;
+      $('dclock').textContent = Math.floor(t) + ' s';
+      $('statetext').textContent = p.name + ' · ' + t.toFixed(1) + ' s';
+      $('mtitle').textContent = Math.floor(t) + ' s';
+      $('pourread').textContent = Math.round(shot.vol) + ' mL / ' + p.vol + ' mL';
+      $('pourfill').style.width = Math.min(100, shot.vol / p.vol * 100) + '%';
+      $('actbar').style.width = Math.min(100, t / p.time * 100) + '%';
+      setLegend(v);
+      setScaleRead(v.wt, 1.9);
+      $('rP').textContent = v.pres.toFixed(1) + ' bar';
+      $('rF').textContent = v.flow.toFixed(1) + ' mL/s';
+      $('rT').textContent = v.temp.toFixed(1) + ' °C';
+      $('rV').textContent = Math.round(shot.vol) + ' mL';
+      if (tab === 'quick') ring(t, v);
+      paint();
     }
-    if (shot.vol >= p.vol || t >= p.time + 4) { plot(); stopShot(); return; }
-    shot.raf = requestAnimationFrame(tick);
+    if (shot.vol >= p.vol || t >= p.time + 4) { paint(); stopShot(); return; }
+    shot.raf = requestAnimationFrame(frame);
   }
 
-  // ---------- the chart ----------
-  var cv = $('plot'), ctx = cv.getContext('2d');
-  // The screen is scaled with a transform, so getBoundingClientRect gives the
-  // scaled size; offsetWidth/Height give the layout size the drawing is written
-  // in. Draw in layout pixels and give the backing store the extra resolution,
-  // or the chart's labels come out magnified.
-  var scaleNow = 1;
-  function sizeCanvas() { plot(); }
-  function plot() {
+  function setLegend(v) {
+    var items = [
+      ['var(--cPres)',   'Pres',   v.pres.toFixed(1), 'bar'],
+      ['var(--cFlow)',   'Flow',   v.flow.toFixed(1), 'mL/s'],
+      ['var(--cTemp)',   'Temp',   v.temp.toFixed(1), '°C'],
+      ['var(--cWeight)', 'Weight', v.wt.toFixed(1),   'g']
+    ];
+    $('pourlegend').innerHTML = items.map(function (it) {
+      return '<div class="it"><div class="dot" style="background:' + it[0] + '"></div>' +
+             '<div class="lb">' + it[1] + '</div><div class="vl">' + it[2] + ' ' + it[3] + '</div></div>';
+    }).join('');
+  }
+  function setScaleRead(w, f) {
+    var on = shot.on;
+    $('srdot').className = 'dot' + (on ? ' on' : '');
+    $('srw').className = 'w' + (on ? ' on' : '');
+    $('srw').textContent = on ? w.toFixed(1) + ' g' : 'Scale not connected';
+    $('srf').style.display = on ? 'block' : 'none';
+    $('srf').textContent = f.toFixed(1) + ' g/s';
+    $('tarebtn').className = 'tare' + (on ? ' on' : '');
+    $('scalelabel').className = 'scalelabel' + (on ? ' on' : '');
+    $('scalelabel').textContent = on ? w.toFixed(1) + ' g' : 'Scale';
+    $('scalepip').className = 'scalepip' + (on ? ' on' : '');
+    drawScaleGlyph(on);
+  }
+
+  // ---------- the chart, drawn the way Panel.qml draws it ----------
+  var PAD = { l:44, r:12, t:10, b:26 };
+  var C = { pres:'#5AA9F8', flow:'#FF4F5A', temp:'#C9D3E0', wt:'#8FD98F' };
+  function rgba(hex, a) {
+    return 'rgba(' + parseInt(hex.substr(1, 2), 16) + ',' + parseInt(hex.substr(3, 2), 16) + ',' +
+           parseInt(hex.substr(5, 2), 16) + ',' + a + ')';
+  }
+  function paintOne(cv, xMax, yMax) {
     var w = cv.offsetWidth, h = cv.offsetHeight;
     if (!w || !h) return;
     var dpr = Math.min(2, (window.devicePixelRatio || 1) * scaleNow);
-    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-    }
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    var ctx = cv.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var p = PROFILES[sel];
-    var padL = 34, padR = 6, padT = 6, padB = 18;
-    var xMax = Math.max(10, p.time), yMax = 12;
-
     ctx.clearRect(0, 0, w, h);
-    ctx.lineWidth = 1; ctx.font = '10px ' + getComputedStyle(document.body).fontFamily;
-    ctx.strokeStyle = '#2b2b32'; ctx.fillStyle = '#6a6a73';
+
+    var vStep = yMax <= 6 ? 1 : (yMax <= 12 ? 2 : 4);
+    if (h < 200) vStep *= 2;
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,.07)';
+    ctx.font = '11px sans-serif';
+    ctx.fillStyle = 'rgba(245,242,237,.38)';
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    for (var v = 0; v <= yMax; v += 2) {
-      var y = padT + (1 - v / yMax) * (h - padT - padB);
-      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-      ctx.fillText(v.toFixed(1), padL - 6, y);
+    for (var v = 0; v <= yMax; v += vStep) {
+      var y = PAD.t + (1 - v / yMax) * (h - PAD.t - PAD.b);
+      ctx.beginPath(); ctx.moveTo(PAD.l, y); ctx.lineTo(w - PAD.r, y); ctx.stroke();
+      ctx.fillText(v.toFixed(1), PAD.l - 8, y);
     }
+    var stepS = xMax <= 12 ? 2 : (xMax <= 30 ? 5 : (xMax <= 60 ? 10 : 15));
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    var step = xMax <= 12 ? 2 : (xMax <= 30 ? 5 : 10);
-    for (var s = 0; s <= xMax; s += step) {
-      var x = padL + (s / xMax) * (w - padL - padR);
-      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, h - padB); ctx.stroke();
-      ctx.fillText(String(s), x, h - padB + 4);
+    for (var s = 0; s <= xMax; s += stepS) {
+      var x = PAD.l + (s / xMax) * (w - PAD.l - PAD.r);
+      ctx.beginPath(); ctx.moveTo(x, PAD.t); ctx.lineTo(x, h - PAD.b); ctx.stroke();
+      ctx.fillText(String(s), x, h - PAD.b + 6);
     }
     if (shot.series.length < 2) return;
 
-    var X = function (t) { return padL + Math.min(1, t / xMax) * (w - padL - padR); };
-    var Y = function (val) { return padT + (1 - Math.max(0, Math.min(1, val / yMax))) * (h - padT - padB); };
+    var X = function (t) { return PAD.l + Math.min(1, t / xMax) * (w - PAD.l - PAD.r); };
+    var Y = function (val) { return PAD.t + (1 - Math.max(0, Math.min(1, val / yMax))) * (h - PAD.t - PAD.b); };
 
-    function line(key, colour, scale, fill) {
+    function series(key, colour, scale, fill) {
       ctx.beginPath();
       for (var i = 0; i < shot.series.length; i++) {
         var d = shot.series[i], x = X(d.t), y = Y(d[key] * scale);
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       if (fill) {
-        var last = shot.series[shot.series.length - 1];
         ctx.save();
-        ctx.lineTo(X(last.t), Y(0)); ctx.lineTo(X(shot.series[0].t), Y(0)); ctx.closePath();
-        ctx.fillStyle = fill; ctx.fill();
-        ctx.restore();
+        var last = shot.series[shot.series.length - 1];
+        ctx.lineTo(X(last.t), h - PAD.b); ctx.lineTo(X(shot.series[0].t), h - PAD.b); ctx.closePath();
+        var g = ctx.createLinearGradient(0, PAD.t, 0, h - PAD.b);
+        g.addColorStop(0, rgba(colour, .28)); g.addColorStop(1, rgba(colour, .03));
+        ctx.fillStyle = g; ctx.fill(); ctx.restore();
       }
-      ctx.strokeStyle = colour; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+      ctx.strokeStyle = colour; ctx.lineWidth = 2;
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
     }
-    line('pres', '#4da3ff', 1, 'rgba(77,163,255,.14)');
-    line('flow', '#ff5a5f', 1, null);
-    line('wt',   '#7bd88f', 12 / 40, null);        // weight has its own scale
-    line('temp', '#e8e8ea', 12 / 120, null);       // so does temperature
+    series('flow', C.flow, 1, true);
+    series('pres', C.pres, 1, true);
+    series('temp', C.temp, 12 / 120, false);
+    series('wt',   C.wt,   12 / 60,  false);
+  }
+  function paint() {
+    var p = PROFILES[sel];
+    // the axes follow the data, as Panel.qml's autoScale does: an empty chart
+    // sits at 6 bar over 10 s and grows once a shot is running
+    var xMax = shot.series.length ? Math.max(10, Math.ceil(shot.t / 10) * 10) : 10;
+    var yMax = shot.series.length ? 12 : 6;
+    if (tab === 'pro') paintOne($('plotPro'), xMax, yMax);
+    if (tab === 'manual') paintOne($('plotMan'), Math.max(30, xMax), yMax);
+  }
+  function drawLegendStatic() {
+    var items = [['var(--cPres)','Pres'],['var(--cFlow)','Flow'],['var(--cTemp)','Temp'],
+                 ['var(--cWeight)','Weight'],['var(--cWFlow)','W.v']];
+    $('legend').innerHTML = items.map(function (i) {
+      return '<div class="it"><div class="sw" style="background:' + i[0] + '"></div>' +
+             '<div class="lb">' + i[1] + '</div></div>';
+    }).join('');
   }
 
-  // ---------- tabs, dock, layout ----------
-  var views = { pro:$('viewPro'), quick:$('viewQuick'), manual:$('viewManual') };
-  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
-    b.addEventListener('click', function () {
-      Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),
-        function (o) { o.classList.remove('on'); });
-      b.classList.add('on');
-      for (var k in views) {
-        views[k].style.display = (k === b.getAttribute('data-tab'))
-            ? (k === 'quick' ? 'grid' : 'flex') : 'none';
+  // ---------- canvas glyphs ----------
+  function drawScaleGlyph(on) {
+    var ctx = $('scaleglyph').getContext('2d');
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, 24, 18);
+    ctx.strokeStyle = on ? '#8FD98F' : 'rgba(245,241,236,.56)';
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(3, 2); ctx.lineTo(21, 2); ctx.stroke();
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(1, 6, 22, 11, 3); else ctx.rect(1, 6, 22, 11);
+    ctx.stroke();
+    ctx.fillRect(9, 10, 6, 3);
+  }
+  function drawActionGlyph() {
+    var ctx = $('actglyph').getContext('2d');
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, 18, 18);
+    ctx.fillStyle = shot.on ? '#F0A93C' : '#17120B';
+    ctx.beginPath();
+    if (shot.on) { if (ctx.roundRect) ctx.roundRect(0, 0, 18, 18, 4); else ctx.rect(0, 0, 18, 18); }
+    else { ctx.moveTo(2, 0); ctx.lineTo(17, 9); ctx.lineTo(2, 18); ctx.closePath(); }
+    ctx.fill();
+  }
+  function ring(t, v) {
+    var p = PROFILES[sel], ctx = $('ringcv').getContext('2d');
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, 250, 250);
+    ctx.lineWidth = 14; ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255,255,255,.08)';
+    ctx.beginPath(); ctx.arc(125, 125, 118, 0, Math.PI * 2); ctx.stroke();
+    var frac = Math.min(1, shot.vol / p.vol);
+    ctx.strokeStyle = '#F0A93C';
+    ctx.beginPath(); ctx.arc(125, 125, 118, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2); ctx.stroke();
+    $('ringsecs').textContent = t.toFixed(1);
+    [p.vol, v.pres.toFixed(1), v.flow.toFixed(1), v.temp.toFixed(1), v.wt.toFixed(1), t.toFixed(1)]
+      .forEach(function (val, i) { var e = $('pv' + i); if (e) e.textContent = val; });
+  }
+
+  // ---------- tabs ----------
+  function setTab(name) {
+    tab = name;
+    $('vPro').className = 'view' + (name === 'pro' ? ' on' : '');
+    $('vQuick').className = 'view' + (name === 'quick' ? ' on' : '');
+    $('vManual').className = 'view' + (name === 'manual' ? ' on' : '');
+    paint();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.modesw .seg'), function (s) {
+    s.addEventListener('click', function () { if (!shot.on) setTab(s.getAttribute('data-tab')); });
+  });
+
+  // ---------- dock ----------
+  function dockTap(id, key, seconds) {
+    $(id).addEventListener('click', function () {
+      if (dock[key] > 0) { dock[key] = 0; refreshDock(); return; }
+      if (shot.on) return;
+      dock[key] = seconds; dock[key + 'T'] = seconds; refreshDock();
+    });
+  }
+  dockTap('dkWater', 'water', 8);
+  dockTap('dkWater2', 'water', 10);
+  dockTap('dkRinse', 'rinse', 4);
+  dockTap('dkSteam1', 'steam', 12);
+  dockTap('dkSteam2', 'steam', 25);
+  $('action').addEventListener('click', startShot);
+
+  function refreshDock() {
+    var watering = dock.water > 0, flushing = dock.rinse > 0, steaming = dock.steam > 0;
+    var x = 0;
+    function place(el, width, visible) {
+      el.style.display = visible ? 'block' : 'none';
+      if (!visible) return;
+      el.style.left = x + 'px'; el.style.width = width + 'px';
+      x += width + 14;
+    }
+    place($('dkWater'), watering ? 294 : 196, true);
+    place($('dkWater2'), 84, !watering);
+    place($('dkRinse'), flushing ? 196 : 84, true);
+    $('action').style.left = x + 'px'; x += 284;
+    place($('dkSteam1'), 84, !steaming);
+    place($('dkSteam2'), steaming ? 294 : 196, true);
+
+    $('dkWater').className = 'dk dkwide' + (watering ? ' active' : '');
+    $('dkRinse').className = 'dk dknarrow' + (flushing ? ' active' : '');
+    $('dkSteam2').className = 'dk dkwide' + (steaming ? ' active' : '');
+    $('dkWaterT1').textContent = watering ? 'Cancel' : 'Hot Water';
+    $('dkRinseT').textContent = flushing ? 'Cancel' : 'Rinse';
+    $('dkSteam2T1').textContent = steaming ? 'Cancel' : 'Steam';
+    if (!shot.on) $('statetext').innerHTML = steaming ? 'Steam' : '18:25<br>2026/09/12';
+  }
+  setInterval(function () {
+    ['water', 'rinse', 'steam'].forEach(function (k) {
+      if (dock[k] > 0) {
+        dock[k] = Math.max(0, dock[k] - 0.1);
+        var bar = { water:'dkWaterP', rinse:'dkRinseP', steam:'dkSteam2P' }[k];
+        if ($(bar)) $(bar).style.width = ((1 - dock[k] / dock[k + 'T']) * 100) + '%';
+        if (dock[k] === 0) refreshDock();
       }
-      sizeCanvas();
     });
-  });
+  }, 100);
 
-  $('viewQuick').innerHTML = PROFILES.map(function (p) {
-    return '<div class="qt"><b>' + p.name + '</b><span>' + p.vol + ' mL</span></div>';
-  }).join('');
-
-  Array.prototype.forEach.call(document.querySelectorAll('.dk[data-run]'), function (el) {
-    el.addEventListener('click', function () {
-      if (el.classList.contains('busy')) { el.classList.remove('busy'); return; }
-      if (shot.on) return;                       // one thing at a time, as on the machine
-      el.classList.add('busy');
-      setTimeout(function () { el.classList.remove('busy'); },
-                 parseFloat(el.getAttribute('data-run')) * 1000);
-    });
+  // ---------- Manual fader ----------
+  function faderSet(frac) {
+    faderFrac = Math.max(0, Math.min(1, frac));
+    var to = pressureMode ? 12 : 5;
+    $('fbig').textContent = (1 + faderFrac * (to - 1)).toFixed(1);
+    $('fttl').textContent = pressureMode ? 'Pres' : 'Flow';
+    $('fun').textContent = pressureMode ? 'bar' : 'mL/s';
+    $('fl').style.height = (faderFrac * 100) + '%';
+    $('fl').style.background = pressureMode ? 'var(--blue)' : 'var(--red)';
+    $('handle').style.top = (100 + (290 - 34) * (1 - faderFrac)) + 'px';
+  }
+  function faderTicks() {
+    var to = pressureMode ? 12 : 5, h = '';
+    for (var i = 0; i < 5; i++) {
+      h += '<div style="top:' + Math.round(i * (290 - 14) / 4) + 'px">' +
+           (to - i * (to - 1) / 4).toFixed(0) + '</div>';
+    }
+    $('ticks').innerHTML = h;
+  }
+  $('track').addEventListener('pointerdown', function (e) {
+    var move = function (ev) {
+      var r = $('track').getBoundingClientRect();
+      faderSet((r.bottom - ev.clientY) / r.height);
+    };
+    move(e);
+    var up = function () {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
   });
-  $('startBtn').addEventListener('click', startShot);
-  $('tareBtn').addEventListener('click', function () { $('scaleRead').textContent = '0.0 g'; });
-  $('fader').addEventListener('click', function (e) {
-    var r = this.getBoundingClientRect();
-    this.querySelector('i').style.height =
-        Math.round(Math.max(0, Math.min(1, (r.bottom - e.clientY) / r.height)) * 100) + '%';
+  $('segFlow').addEventListener('click', function () {
+    pressureMode = false;
+    $('segFlow').className = 's sa onflow'; $('segPres').className = 's sb';
+    faderTicks(); faderSet(faderFrac);
   });
+  $('segPres').addEventListener('click', function () {
+    pressureMode = true;
+    $('segFlow').className = 's sa'; $('segPres').className = 's sb onpres';
+    faderTicks(); faderSet(faderFrac);
+  });
+  function syncBrew() {
+    $('brewNum').textContent = brewTemp + ' °C';
+    $('brewval').textContent = brewTemp.toFixed(1) + '°';
+  }
+  $('brewDown').addEventListener('click', function () { brewTemp--; syncBrew(); });
+  $('brewUp').addEventListener('click', function () { brewTemp++; syncBrew(); });
+  $('tarebtn').addEventListener('click', function () { if (shot.on) setScaleRead(0, 0); });
 
-  // Scale the screen to the window. This is plain HTML, so a transform is safe:
-  // the browser maps the clicks itself.
-  var fit = $('fit'), bezel = $('bezel');
+  // ---------- fit to the window ----------
+  var fitEl = $('fit'), bezel = $('bezel');
   function layout() {
-    var k = Math.min(1, (document.documentElement.clientWidth - 24) / 1044,
-                        (window.innerHeight - 180) / 620);
-    k = Math.max(0.26, k);
-    scaleNow = k;
+    var k = Math.min(1, (document.documentElement.clientWidth - 20) / 1044,
+                        (window.innerHeight - 150) / 620);
+    scaleNow = k = Math.max(0.24, k);
     bezel.style.transform = 'scale(' + k + ')';
-    fit.style.width = Math.round(1044 * k) + 'px';
-    fit.style.height = Math.round(620 * k) + 'px';
-    plot();
+    fitEl.style.width = Math.round(1044 * k) + 'px';
+    fitEl.style.height = Math.round(620 * k) + 'px';
+    paint();
   }
   window.addEventListener('resize', layout);
   window.addEventListener('orientationchange', function () { setTimeout(layout, 250); });
 
-  drawProfiles();
-  refresh();
-  layout();
+  drawRail(); drawQuick(); drawPItems(); drawLegendStatic();
+  syncProfile(); faderTicks(); faderSet(faderFrac);
+  setScaleRead(0, 0); drawActionGlyph(); refreshDock(); layout();
 })();
 </script>
 </body>
