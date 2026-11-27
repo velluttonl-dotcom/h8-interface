@@ -74,15 +74,21 @@
      Bluetooth scale support and shot history. It runs in this browser, so you can try it without
      a machine.</p>
   <div class="cta">
-    <a class="btn" href="demo/">Open the interface</a>
+    <a class="btn" href="ui/">Try the interface</a>
+    <a class="btn ghost" href="demo/">Run the machine's own software</a>
     <a class="btn ghost" href="#changed">What changed</a>
-    <a class="btn ghost" href="#how">How it works</a>
   </div>
 </header>
 
 <section>
   <div class="note">
-    <p><strong>It is the real screen software, not a mock-up.</strong> The same QML the machine runs,
+    <p><strong>Two versions.</strong> <a href="ui/">Try the interface</a> is a light rebuild in plain
+       HTML — it opens instantly and runs smoothly on a phone. <a href="demo/">The machine's own
+       software</a> is the genuine article: the same QML the machine runs, compiled to WebAssembly.
+       It is a 25 MB download and asks a lot of a phone's graphics.</p>
+  </div>
+  <div class="note">
+    <p><strong>The WebAssembly one is the real screen software, not a mock-up.</strong> The same QML the machine runs,
        compiled to WebAssembly with the same Qt version. What is simulated is everything below the
        screen: the pump, the sensors and the scale. Shots run on a timer and the readings are invented.</p>
   </div>
