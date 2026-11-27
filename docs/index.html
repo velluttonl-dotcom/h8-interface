@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H8 interface — a new screen for the Mr. Cafe H8</title>
+<meta name="description" content="A rebuilt touchscreen interface for the Mr. Cafe H8 espresso machine, running in your browser.">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --panel: #151518;
+    --line: #26262c;
+    --text: #e9e9ec;
+    --dim: #8e8e97;
+    --accent: #c8862a;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+
+  header { padding: 72px 0 40px; text-align: center; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 12px; letter-spacing: -.4px; }
+  header p { color: var(--dim); margin: 0 auto; max-width: 62ch; }
+  .cta { margin-top: 28px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 12px 22px; border-radius: 999px; text-decoration: none;
+    font-weight: 600; font-size: 15px; background: var(--accent); color: #141414;
+  }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); font-weight: 500; }
+
+  h2 { font-size: 22px; margin: 52px 0 6px; letter-spacing: -.2px; }
+  h3 { font-size: 16px; margin: 30px 0 4px; }
+  p, li { color: #c9c9d0; }
+  p.lead { color: var(--dim); margin-top: 0; }
+  a { color: var(--accent); }
+  section { padding-bottom: 8px; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 48px 0 0; }
+
+  .pair { margin: 26px 0 34px; }
+  .pair h3 { margin: 0 0 10px; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .shots { grid-template-columns: 1fr; } }
+  figure { margin: 0; }
+  figure img { width: 100%; display: block; border: 1px solid var(--line); border-radius: 8px; background: #000; }
+  figcaption { font-size: 12.5px; color: var(--dim); margin-top: 6px; }
+  .tag { display: inline-block; font-size: 11px; letter-spacing: .4px; text-transform: uppercase;
+         border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; margin-right: 6px; color: var(--dim); }
+
+  ul { padding-left: 20px; }
+  li { margin: 6px 0; }
+  code { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 13.5px; }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; }
+  pre code { background: none; border: 0; padding: 0; font-size: 13px; line-height: 1.6; }
+
+  .note { border-left: 3px solid var(--accent); background: #17140e; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 20px 0; }
+  .note p { margin: 0; color: #ded6c5; font-size: 14.5px; }
+
+  footer { color: var(--dim); font-size: 13px; text-align: center; padding: 48px 20px 60px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header>
+  <h1>A new screen for the Mr. Cafe H8</h1>
+  <p>The espresso machine's touchscreen software, rebuilt — profiles with stages, a live shot graph,
+     Bluetooth scale support and shot history. It runs in this browser, so you can try it without
+     a machine.</p>
+  <div class="cta">
+    <a class="btn" href="demo/">Open the interface</a>
+    <a class="btn ghost" href="#changed">What changed</a>
+    <a class="btn ghost" href="#how">How it works</a>
+  </div>
+</header>
+
+<section>
+  <div class="note">
+    <p><strong>It is the real screen software, not a mock-up.</strong> The same QML the machine runs,
+       compiled to WebAssembly with the same Qt version. What is simulated is everything below the
+       screen: the pump, the sensors and the scale. Shots run on a timer and the readings are invented.</p>
+  </div>
+</section>
+
+<section id="changed">
+  <h2>What changed</h2>
+  <p class="lead">Left is the factory interface (V1.5.1). Right is the new one.</p>
+
+  <div class="pair">
+    <h3>Home</h3>
+    <div class="shots">
+      <figure><img src="shots/old/01_home_profiles.png" alt="Factory home screen">
+        <figcaption><span class="tag">Before</span>Profiles on the right, three stacked charts.</figcaption></figure>
+      <figure><img src="shots/new/01_home_profiles.png" alt="New home screen">
+        <figcaption><span class="tag">After</span>Profiles on the left with their volumes; Quick, Pro and
+          Manual as modes; one chart; the scale, brew temperature and steam in the title bar; water,
+          rinse and steam along the bottom.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="pair">
+    <h3>During a shot</h3>
+    <div class="shots">
+      <figure><img src="shots/old/02_home_brewing.png" alt="Factory shot in progress">
+        <figcaption><span class="tag">Before</span>Pressure and flow on separate charts, the elapsed
+          time in the dock.</figcaption></figure>
+      <figure><img src="shots/new/02_home_brewing.png" alt="New shot in progress">
+        <figcaption><span class="tag">After</span>One chart carrying pressure, flow, temperature and the
+          weight on the scale; the live numbers above it; volume against the target. The graph stays on
+          screen when the shot ends — the factory one clears it.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="pair">
+    <h3>Profile editor</h3>
+    <div class="shots">
+      <figure><img src="shots/old/06_profile_editor.png" alt="Factory profile editor">
+        <figcaption><span class="tag">Before</span>Stage parameters in a list.</figcaption></figure>
+      <figure><img src="shots/new/06_profile_editor.png" alt="New profile editor">
+        <figcaption><span class="tag">After</span>Numbered stages, each in pressure or flow, with a live
+          preview of the profile's shape and a Test run that does not leave the page.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="pair">
+    <h3>Quick drinks</h3>
+    <div class="shots">
+      <figure><img src="shots/old/03_quick_tiles.png" alt="Factory quick screen">
+        <figcaption><span class="tag">Before</span>Four tiles and a manual dial.</figcaption></figure>
+      <figure><img src="shots/new/03_quick_tiles.png" alt="New quick screen">
+        <figcaption><span class="tag">After</span>The same drinks, sized for a wet hand.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="pair">
+    <h3>Manual</h3>
+    <div class="shots">
+      <figure><img src="shots/old/04_manual.png" alt="Factory manual screen">
+        <figcaption><span class="tag">Before</span>Two sliders and a readout.</figcaption></figure>
+      <figure><img src="shots/new/04_manual.png" alt="New manual screen">
+        <figcaption><span class="tag">After</span>A single fader for pressure or flow, with the shot
+          charted as you pull it.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="pair">
+    <h3>Menu</h3>
+    <div class="shots">
+      <figure><img src="shots/old/30_menu_main.png" alt="Factory menu">
+        <figcaption><span class="tag">Before</span>The service menu.</figcaption></figure>
+      <figure><img src="shots/new/30_menu_main.png" alt="New menu">
+        <figcaption><span class="tag">After</span>The same entries, restyled; the machine's own service
+          pages are kept behind it.</figcaption></figure>
+    </div>
+  </div>
+
+  <h3>Things the factory interface does not have at all</h3>
+  <ul>
+    <li><strong>A Bluetooth scale.</strong> A BooKoo scale pairs over a USB dongle; the weight shows in
+      the title bar and as a line on the shot graph, and the shot can stop on weight or on a brew ratio
+      instead of volume.</li>
+    <li><strong>Shot history.</strong> Every shot is kept with its full graph and its numbers, so you can
+      compare this morning's to yesterday's.</li>
+    <li><strong>Brew temperature on the home screen</strong>, with a switch for holding it through the shot.</li>
+    <li><strong>Profile stages with ramps</strong>, and a preview of the profile before you run it.</li>
+  </ul>
+</section>
+
+<hr>
+
+<section id="how">
+  <h2>How it works</h2>
+  <p>The machine's screen is an i.MX6UL board running Linux and a Qt application called
+     <code>semihmi</code>. The whole interface — QML, images, translations — sits inside that binary as
+     a Qt resource bundle. The new interface replaces that bundle and nothing else: the installable
+     package carries no controller image, so the control board that drives the pump and the heaters is
+     never touched.</p>
+  <p>For this website the same QML is compiled to WebAssembly with Qt 5.15.2, the version the machine
+     runs, so no part of the interface had to be rewritten for the browser. The machine's C++ view
+     models — the objects the QML asks for pressure, flow and temperature — are replaced by a simulator
+     that models a plausible shot: the pump holds until the group is hot, pressure climbs, flow settles,
+     the temperature drifts.</p>
+
+  <h3>What differs in the browser version</h3>
+  <ul>
+    <li>No on-screen keyboard: Qt keeps its keyboard inside a plugin that a WebAssembly link discards,
+      and a browser has a real one.</li>
+    <li>Canvas drawing is forced to paint immediately and to clear its buffer, and the small scale icon
+      is drawn with rectangles instead of a canvas — in a browser those buffers arrive full of old
+      memory, which showed as noise.</li>
+    <li>Textures are kept out of Qt's shared atlas, which misplaced small icons here.</li>
+    <li>The Bluetooth scale and saved history need a helper program that runs on the machine. Run the
+      site locally and a stand-in provides both; on this website the scale reads as not connected.</li>
+  </ul>
+
+  <h3>Run it on your own machine</h3>
+  <pre><code>git clone https://github.com/velluttonl-dotcom/h8-interface.git
+cd h8-interface
+./serve.sh            # then open http://localhost:8800</code></pre>
+  <p>That also starts the simulated scale, so the weight follows the shot and the history persists.
+     Rebuilding after a change to the interface needs Qt 5.15.2 for WebAssembly and Emscripten 1.39.8;
+     <code>build.sh</code> fetches neither — see the repository's README for the two commands that do.</p>
+</section>
+
+<hr>
+
+<section>
+  <h2>Credit and scope</h2>
+  <p>The Mr. Cafe H8 and its original interface are the manufacturer's work; the screenshots on the left
+     are theirs, and the images, fonts and translations inside the interface come from the machine's own
+     firmware. This project only replaces the screen's interface, as a personal modification to a machine
+     I own, and does not modify the controller that runs the pump, the heaters or the safety cut-outs.</p>
+</section>
+
+<footer>
+  Built with Qt 5.15 for WebAssembly. Nothing on this page is connected to a machine.
+</footer>
+
+</div>
+</body>
+</html>

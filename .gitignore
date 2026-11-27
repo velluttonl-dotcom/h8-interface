@@ -1,0 +1,15 @@
+# toolchains, fetched not committed (see README)
+Qt/
+emsdk/
+venv/
+shim/
+
+# build products and the staged copy of the UI
+build/
+app/
+site/
+resources.qrc
+simdata/
+
+.DS_Store
+aqtinstall.log

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mr. Cafe H8 — new interface</title>
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --panel: #17171a;
+    --line: #2a2a2f;
+    --text: #e8e8ea;
+    --dim: #8b8b93;
+    --accent: #c8862a;
+    --accent-soft: #3a2a12;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  header { padding: 22px 16px 10px; text-align: center; }
+  h1 { margin: 0 0 4px; font-size: 20px; font-weight: 600; letter-spacing: .2px; }
+  .sub { margin: 0; color: var(--dim); font-size: 13px; }
+
+  .bar { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 14px 16px 6px; }
+  .seg {
+    display: inline-flex;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px;
+  }
+  .seg button {
+    appearance: none; border: 0; background: transparent; color: var(--dim);
+    font: inherit; font-size: 14px; padding: 7px 16px; border-radius: 999px; cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #141414; font-weight: 600; }
+
+  .plain {
+    appearance: none; background: transparent; border: 1px solid var(--line);
+    color: var(--dim); font: inherit; font-size: 13px; padding: 8px 14px;
+    border-radius: 999px; cursor: pointer;
+  }
+  .plain:hover { color: var(--text); border-color: #3a3a41; }
+
+  .chips { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 4px 16px 0; }
+  .chips button {
+    appearance: none; background: var(--panel); border: 1px solid var(--line); color: var(--text);
+    font: inherit; font-size: 13px; padding: 6px 13px; border-radius: 999px; cursor: pointer;
+  }
+  .chips button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .chips[hidden] { display: none; }
+
+  .hint { text-align: center; color: var(--dim); font-size: 13px; min-height: 20px; padding: 10px 16px 0; }
+
+  /* The screen is a fixed 1024x600 panel, like the machine's. A narrow window
+     scales the wrapper, so the canvas keeps its own pixel size. */
+  .stage { display: flex; justify-content: center; padding: 14px 16px 28px; }
+  .bezel {
+    background: #000; border: 1px solid #333; border-radius: 18px; padding: 10px;
+    box-shadow: 0 26px 60px rgba(0, 0, 0, .65); transform-origin: top center;
+  }
+  .screen { position: relative; width: 1024px; height: 600px; background: #000; border-radius: 10px; overflow: hidden; }
+  #qtcanvas {
+    display: block; width: 1024px; height: 600px; border: 0 none; padding: 0;
+    outline: 0 solid transparent; caret-color: transparent; cursor: default; background: #000;
+  }
+  #before { position: absolute; inset: 0; display: none; }
+  #before img { width: 100%; height: 100%; display: block; }
+
+  #status {
+    position: absolute; inset: 0; display: grid; place-content: center; gap: 14px;
+    justify-items: center; background: #000; color: var(--dim); text-align: center; padding: 24px;
+  }
+  .spinner {
+    width: 34px; height: 34px; border: 3px solid #2a2a2f; border-top-color: var(--accent);
+    border-radius: 50%; animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #status .big { color: var(--text); font-size: 15px; }
+  #status .small { font-size: 13px; max-width: 46ch; }
+
+  footer { color: var(--dim); font-size: 12.5px; text-align: center; padding: 0 16px 40px; }
+  footer p { max-width: 70ch; margin: 6px auto; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Mr. Cafe H8 — new interface</h1>
+  <p class="sub">The real screen software, running in your browser. Nothing is connected to a machine.</p>
+</header>
+
+<div class="bar">
+  <div class="seg" role="group" aria-label="Which interface to show">
+    <button id="tabNew" aria-pressed="true">New interface · live</button>
+    <button id="tabOld" aria-pressed="false">Factory V1.5.1</button>
+  </div>
+  <button id="restart" class="plain" title="Reload the screen if it stops responding">Restart screen</button>
+</div>
+
+<div class="chips" id="chips" hidden></div>
+<p class="hint" id="hint">Touch the screen the way you would on the machine.</p>
+
+<div class="stage">
+  <div class="bezel" id="bezel">
+    <div class="screen">
+      <canvas id="qtcanvas" oncontextmenu="event.preventDefault()" contenteditable="true"></canvas>
+      <div id="before"><img id="beforeImg" alt="Factory interface screenshot"></div>
+      <div id="status">
+        <div class="spinner" id="spinner"></div>
+        <div class="big" id="statusBig">Loading the interface…</div>
+        <div class="small" id="statusSmall">A large download the first time, then cached.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>This is the actual Qt/QML screen software compiled for the browser, with the machine's
+     sensors, pump and scale replaced by a simulator — shots run on a timer and the readings
+     are made up.</p>
+  <p>The factory side is screenshots of the stock V1.5.1 interface, for comparison.</p>
+</footer>
+
+<script type="text/javascript" src="qtloader.js"></script>
+<script>
+(function () {
+  var SCREENS = [
+    { id: '01_home_profiles',       label: 'Home' },
+    { id: '02_home_brewing',        label: 'Shot running' },
+    { id: '03_quick_tiles',         label: 'Quick' },
+    { id: '03b_quick_making',       label: 'Quick brewing' },
+    { id: '04_manual',              label: 'Manual' },
+    { id: '05_manual_running',      label: 'Manual running' },
+    { id: '06_profile_editor',      label: 'Profile editor' },
+    { id: '30_menu_main',           label: 'Menu' },
+    { id: '52_project_temperature', label: 'Temperature' }
+  ];
+
+  var canvas = document.getElementById('qtcanvas');
+  var before = document.getElementById('before');
+  var beforeImg = document.getElementById('beforeImg');
+  var chips = document.getElementById('chips');
+  var hint = document.getElementById('hint');
+  var tabNew = document.getElementById('tabNew');
+  var tabOld = document.getElementById('tabOld');
+  var status = document.getElementById('status');
+  var statusBig = document.getElementById('statusBig');
+  var statusSmall = document.getElementById('statusSmall');
+  var spinner = document.getElementById('spinner');
+  var bezel = document.getElementById('bezel');
+
+  SCREENS.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.textContent = s.label;
+    b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(chips.querySelectorAll('button'), function (o) {
+        o.setAttribute('aria-pressed', 'false');
+      });
+      b.setAttribute('aria-pressed', 'true');
+      beforeImg.src = 'before/' + s.id + '.png';
+    });
+    chips.appendChild(b);
+  });
+  beforeImg.src = 'before/' + SCREENS[0].id + '.png';
+
+  function showNew() {
+    tabNew.setAttribute('aria-pressed', 'true');
+    tabOld.setAttribute('aria-pressed', 'false');
+    before.style.display = 'none';
+    chips.hidden = true;
+    hint.textContent = 'Touch the screen the way you would on the machine.';
+  }
+  function showOld() {
+    tabNew.setAttribute('aria-pressed', 'false');
+    tabOld.setAttribute('aria-pressed', 'true');
+    before.style.display = 'block';
+    chips.hidden = false;
+    hint.textContent = 'The factory interface, as screenshots — pick a screen.';
+  }
+  document.getElementById('restart').addEventListener('click', function () { location.reload(); });
+  tabNew.addEventListener('click', showNew);
+  tabOld.addEventListener('click', showOld);
+
+  // Scale the screen down when the window is narrower than it is.
+  function fit() {
+    var avail = document.documentElement.clientWidth - 32;
+    var k = Math.min(1, avail / 1044);
+    bezel.style.transform = k < 1 ? 'scale(' + k + ')' : '';
+    bezel.style.marginBottom = k < 1 ? (-(620 * (1 - k))) + 'px' : '';
+  }
+  fit();
+
+  // Qt fixes the screen's geometry when it starts, and never remaps pointer
+  // coordinates afterwards: resize the window or change the browser's zoom
+  // while the page is open and every tap lands somewhere else, which looks
+  // exactly like a dead interface. So the screen is restarted instead. The
+  // wasm is already cached, so it comes back in about a second.
+  var bornWidth = window.innerWidth;
+  var bornDpr = Math.round(window.devicePixelRatio * 100);
+  var started = false;
+  var restartTimer = null;
+
+  function restartForGeometry() {
+    if (!started) { fit(); return; }
+    if (window.innerWidth === bornWidth &&
+        Math.round(window.devicePixelRatio * 100) === bornDpr) return;
+    clearTimeout(restartTimer);
+    status.style.display = 'grid';
+    spinner.style.display = '';
+    statusBig.textContent = 'Resizing — restarting the screen…';
+    statusSmall.textContent = 'The interface has to restart to follow the new window size.';
+    restartTimer = setTimeout(function () {
+      try {
+        sessionStorage.setItem('h8tab', tabOld.getAttribute('aria-pressed') === 'true' ? 'old' : 'new');
+      } catch (e) { /* private window: the tab just resets */ }
+      location.reload();
+    }, 400);
+  }
+  window.addEventListener('resize', restartForGeometry);
+  if (window.matchMedia) {
+    // zoom changes fire here even when the window keeps its size
+    window.matchMedia('(resolution: 1dppx)').addEventListener('change', restartForGeometry);
+  }
+  try {
+    if (sessionStorage.getItem('h8tab') === 'old') showOld();
+    sessionStorage.removeItem('h8tab');
+  } catch (e) { /* ignore */ }
+
+  var qtLoader = QtLoader({
+    canvasElements: [canvas],
+    showLoader: function (loaderStatus) {
+      status.style.display = 'grid';
+      statusBig.textContent = loaderStatus === 'Downloading' ? 'Downloading the interface…' : 'Starting…';
+    },
+    showError: function (errorText) {
+      status.style.display = 'grid';
+      spinner.style.display = 'none';
+      statusBig.textContent = 'The interface could not start.';
+      statusSmall.textContent = errorText;
+    },
+    showExit: function () {
+      status.style.display = 'grid';
+      spinner.style.display = 'none';
+      statusBig.textContent = 'The interface stopped.';
+      statusSmall.textContent = 'Reload the page to start it again.';
+    },
+    showCanvas: function () {
+      status.style.display = 'none';
+      started = true;
+      bornWidth = window.innerWidth;
+      bornDpr = Math.round(window.devicePixelRatio * 100);
+    }
+  });
+  qtLoader.loadEmscriptenModule('h8ui');
+})();
+</script>
+</body>
+</html>
