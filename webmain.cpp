@@ -6,6 +6,7 @@
 #include <QGuiApplication>
 #include <QSurfaceFormat>
 #include <QQmlApplicationEngine>
+#include <QQmlEngine>
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQmlError>
@@ -73,6 +74,13 @@ int main(int argc, char *argv[])
     }
     QObject *m = mocks.create();
     if (!m) qFatal("mocks failed to instantiate");
+    // The view-models are handed to QML as context properties: raw pointers
+    // the JavaScript collector cannot see, to objects QML itself owns. Give
+    // them a C++ parent and C++ ownership so nothing can ever collect them
+    // while the interface still points at them. (A precaution -- the freeze
+    // turned out to be failed network requests; see patch_scalehost.py.)
+    m->setParent(&app);
+    QQmlEngine::setObjectOwnership(m, QQmlEngine::CppOwnership);
 
     const QMetaObject *mo = m->metaObject();
     for (int i = mo->propertyOffset(); i < mo->propertyCount(); ++i) {
@@ -80,10 +88,14 @@ int main(int argc, char *argv[])
         QString name = QString::fromLatin1(p.name());
         if (!name.startsWith("vm")) continue;         // vmFoo -> context property "Foo"
         QVariant v = p.read(m);
-        if (v.canConvert<QObject *>() && v.value<QObject *>())
-            engine.rootContext()->setContextProperty(name.mid(2), v.value<QObject *>());
-        else
+        if (v.canConvert<QObject *>() && v.value<QObject *>()) {
+            QObject *o = v.value<QObject *>();
+            QQmlEngine::setObjectOwnership(o, QQmlEngine::CppOwnership);
+            if (!o->parent()) o->setParent(m);
+            engine.rootContext()->setContextProperty(name.mid(2), o);
+        } else {
             engine.rootContext()->setContextProperty(name.mid(2), v);
+        }
     }
 
     QObject::connect(&engine, &QQmlApplicationEngine::warnings,

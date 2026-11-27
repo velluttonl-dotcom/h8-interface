@@ -201,8 +201,10 @@
       is drawn with rectangles instead of a canvas — in a browser those buffers arrive full of old
       memory, which showed as noise.</li>
     <li>Qt's shared texture atlas is switched off. Its uploads land wrong in a browser, which
-      showed as noise where an icon should be — and the bad write also corrupted the heap, which
-      is what made the screen freeze after a few taps. If the screen does stop, the page notices
+      showed as noise where an icon should be, and the bad write corrupted memory.</li>
+    <li>The scale helper is never asked for anything on the web page. Qt's browser network code
+      corrupts memory when a request fails, and here every request fails — that, with the atlas,
+      is what froze the screen after a few taps. If the screen ever does stop, the page notices
       and restarts it.</li>
     <li>The Bluetooth scale and saved history need a helper program that runs on the machine. Run the
       site locally and a stand-in provides both; on this website the scale reads as not connected.</li>

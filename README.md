@@ -105,8 +105,24 @@ Worse, the bad upload wrote past its buffer. The heap was corrupted, the next
 `free()` trapped with *memory access out of bounds*, and from then on every
 call trapped — the screen kept its last picture and stopped answering, which
 is exactly what "it freezes after a few taps" looked like. Keeping textures
-out of the atlas fixes the garbage and the crash together. The page also
-watches for a trap now and restarts the screen rather than leaving it dead.
+out of the atlas fixes the garbage and that crash.
+
+**A second cause of the same freeze: failed network requests.** The UI talks to
+the scale helper on `127.0.0.1:8765`, and Qt 5.15's wasm network code writes to
+freed memory when a request fails. With the helper answering, nothing fails;
+on the web page there is no helper (and the browser blocks a loopback request
+from https anyway), so the startup poll, the history load, the settings save
+and the shot log each corrupted the heap a little, and a few taps later — the
+Stop-by sheet was the quickest way — the screen froze. `patch_scalehost.py`
+ties every helper request to the page's host, which `webmain.cpp` passes in as
+`WebHost`: served from anywhere but localhost, nothing is sent at all.
+
+Tested on the network address (same conditions as the live site): five fresh
+loads and a tour of every screen, the Stop-by sheet ten times and a full shot —
+no traps and no requests. The page also watches for a trap burst (four in four
+seconds) and restarts the screen rather than leave it dead; a single trap is
+ignored, since one can happen while the page starts up and the interface
+carries on.
 
 Three things that look like fixes but are not: a **1x1** texture atlas divides
 by zero inside Qt's allocator and kills the instance on the next click; a
