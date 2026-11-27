@@ -35,6 +35,7 @@ KV = os.path.join(DATA, 'kv')
 
 FLOW_GS = 1.9           # grams per second once the cup is filling
 FIRST_DROPS_S = 3.0     # dead time before anything reaches the cup
+MAX_POUR_S = 120.0      # a missed pour.end must not fill the cup for ever
 
 
 class Scale:
@@ -69,7 +70,10 @@ class Scale:
         with self.lock:
             if self.pour_started:
                 t = time.time() - self.pour_started - FIRST_DROPS_S
-                if t > 0:
+                if t > MAX_POUR_S:          # nobody pours for two minutes
+                    self.pour_started = 0.0
+                    self.flow = 0.0
+                elif t > 0:
                     # ease in over the first second, then steady
                     ramp = min(1.0, t)
                     self.weight = self.at_start + FLOW_GS * (t - 0.5 * ramp * ramp)

@@ -2,7 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // Set before the first layout, so the browser applies the zoom straight away.
+  // The screen is 1024 CSS pixels wide and Qt lays the interface out to match
+  // the canvas's on-screen rectangle, so the canvas itself must never be
+  // scaled. Instead a small screen lays the page out 1070 wide and zooms out
+  // to fit, which shows the whole machine screen at once; pinch still works.
+  (function () {
+    var W = 1070;
+    var dev = Math.min(screen.width, screen.height);
+    var tag = dev && dev < W
+        ? 'width=' + W + ', initial-scale=' + (dev / W).toFixed(4) + ', minimum-scale=' + (dev / W).toFixed(4)
+        : 'width=device-width, initial-scale=1';
+    document.head.insertAdjacentHTML('beforeend', '<meta name="viewport" content="' + tag + '">');
+  })();
+</script>
 <title>Mr. Cafe H8 — new interface</title>
 <style>
   :root {
@@ -56,17 +70,30 @@
 
   .hint { text-align: center; color: var(--dim); font-size: 13px; min-height: 20px; padding: 10px 16px 0; }
 
-  /* The screen is a fixed 1024x600 panel, like the machine's. A narrow window
-     scales the wrapper, so the canvas keeps its own pixel size. */
-  .stage { display: flex; justify-content: center; padding: 14px 16px 28px; }
+  /* The screen is a fixed 1024x600 panel, like the machine's. It is scaled to
+     fit the window, and `fitbox` reserves the scaled size so the page lays out
+     correctly -- a transform on its own leaves a full-size hole behind it. */
+  .stage { display: flex; justify-content: center; padding: 10px 12px 24px; overflow-x: auto; }
+  .fitbox { position: relative; flex: none; }
   .bezel {
+    position: absolute; top: 0; left: 0;
     background: #000; border: 1px solid #333; border-radius: 18px; padding: 10px;
-    box-shadow: 0 26px 60px rgba(0, 0, 0, .65); transform-origin: top center;
+    box-shadow: 0 26px 60px rgba(0, 0, 0, .65);
+    transform-origin: top left;
   }
+  .zoom { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 2px 16px 0; }
+  .zoom button {
+    appearance: none; background: var(--panel); border: 1px solid var(--line); color: var(--text);
+    font: inherit; font-size: 15px; line-height: 1; min-width: 40px; padding: 9px 12px;
+    border-radius: 10px; cursor: pointer;
+  }
+  .zoom button:disabled { opacity: .4; cursor: default; }
+  .zoom .pct { color: var(--dim); font-size: 13px; min-width: 52px; text-align: center; }
   .screen { position: relative; width: 1024px; height: 600px; background: #000; border-radius: 10px; overflow: hidden; }
   #qtcanvas {
     display: block; width: 1024px; height: 600px; border: 0 none; padding: 0;
     outline: 0 solid transparent; caret-color: transparent; cursor: default; background: #000;
+    touch-action: none;
   }
   #before { position: absolute; inset: 0; display: none; }
   #before img { width: 100%; height: 100%; display: block; }
@@ -103,9 +130,10 @@
 </div>
 
 <div class="chips" id="chips" hidden></div>
-<p class="hint" id="hint">Touch the screen the way you would on the machine.</p>
+<p class="hint" id="hint">Touch the screen the way you would on the machine. Pinch or zoom to look closer.</p>
 
 <div class="stage">
+ <div class="fitbox" id="fitbox">
   <div class="bezel" id="bezel">
     <div class="screen">
       <canvas id="qtcanvas" oncontextmenu="event.preventDefault()" contenteditable="true"></canvas>
@@ -116,6 +144,7 @@
         <div class="small" id="statusSmall">A large download the first time, then cached.</div>
       </div>
     </div>
+   </div>
   </div>
 </div>
 
@@ -174,7 +203,7 @@
     tabOld.setAttribute('aria-pressed', 'false');
     before.style.display = 'none';
     chips.hidden = true;
-    hint.textContent = 'Touch the screen the way you would on the machine.';
+    hint.textContent = 'Touch the screen the way you would on the machine. Pinch or zoom to look closer.';
   }
   function showOld() {
     tabNew.setAttribute('aria-pressed', 'false');
@@ -187,13 +216,40 @@
   tabNew.addEventListener('click', showNew);
   tabOld.addEventListener('click', showOld);
 
-  // Scale the screen down when the window is narrower than it is.
-  function fit() {
-    var avail = document.documentElement.clientWidth - 32;
-    var k = Math.min(1, avail / 1044);
-    bezel.style.transform = k < 1 ? 'scale(' + k + ')' : '';
-    bezel.style.marginBottom = k < 1 ? (-(620 * (1 - k))) + 'px' : '';
+  // The screen is 1024 CSS pixels wide and Qt lays the interface out to match
+  // the canvas's on-screen rectangle, so the canvas must never be scaled: a
+  // scaled one gives a cramped 344-pixel-wide interface. The viewport meta
+  // handles small screens instead — the page is laid out 1070 wide and the
+  // browser fits that to the phone, so the whole screen shows at once and
+  // pinch-zoom works normally. On a desktop the browser's own zoom does the
+  // same, and the restart below keeps taps landing correctly after it.
+
+  // Scale the screen to the window, or to whatever zoom the person picked.
+  // fitbox carries the scaled size so the page below it sits in the right place.
+  var fitbox = document.getElementById('fitbox');
+  var zoomPick = null;                 // null = fit to the window
+  var MINZ = 0.25, MAXZ = 2;
+
+  function natural() {
+    // the bezel's own size, before any scaling: 1024x600 plus padding and border
+    var pad = 2 * (10 + 1);
+    return { w: 1024 + pad, h: 600 + pad };
   }
+  function fitScale() { return 1; }    // never scale the canvas; see above
+  function fit() {
+    var n = natural();
+    var k = zoomPick === null ? fitScale() : zoomPick;
+    k = Math.max(MINZ, Math.min(MAXZ, k));
+    bezel.style.transform = 'scale(' + k + ')';
+    fitbox.style.width = Math.round(n.w * k) + 'px';
+    fitbox.style.height = Math.round(n.h * k) + 'px';
+    return k;
+  }
+
+  try {
+    var saved = sessionStorage.getItem('h8zoom');
+    if (saved) zoomPick = parseFloat(saved);
+  } catch (e) { /* ignore */ }
   fit();
 
   // Qt fixes the screen's geometry when it starts, and never remaps pointer
@@ -210,14 +266,20 @@
     if (!started) { fit(); return; }
     if (window.innerWidth === bornWidth &&
         Math.round(window.devicePixelRatio * 100) === bornDpr) return;
+    restartNow('Resizing — restarting the screen…');
+  }
+
+  function restartNow(message) {
     clearTimeout(restartTimer);
     status.style.display = 'grid';
     spinner.style.display = '';
-    statusBig.textContent = 'Resizing — restarting the screen…';
-    statusSmall.textContent = 'The interface has to restart to follow the new window size.';
+    statusBig.textContent = message;
+    statusSmall.textContent = 'It has to restart to follow the new size. This takes a second.';
     restartTimer = setTimeout(function () {
       try {
         sessionStorage.setItem('h8tab', tabOld.getAttribute('aria-pressed') === 'true' ? 'old' : 'new');
+        if (zoomPick === null) sessionStorage.removeItem('h8zoom');
+        else sessionStorage.setItem('h8zoom', String(zoomPick));
       } catch (e) { /* private window: the tab just resets */ }
       location.reload();
     }, 400);
