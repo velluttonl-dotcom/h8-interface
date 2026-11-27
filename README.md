@@ -92,17 +92,28 @@ These three changes apply to the browser copy in `app/` only. `toolchain/qml_UI9
    whichever is running.
 
 The binary also asks for an **OpenGL ES 3 context**, so the browser gives it
-WebGL 2, and sets a **64x64 texture atlas**. Qt only atlases textures smaller
-than a quarter of the atlas, so icons stay out of it: even on WebGL 2 the
-shared atlas misplaced them, which showed as a noise square on the Cancel
-button and a second copy of the progress ring floating beside itself. Qt packs small textures into one atlas and uploads each as a
-sub-rectangle, which needs `GL_UNPACK_ROW_LENGTH` — absent from WebGL 1, where
-those uploads land as garbage. That was the corrupted Test icon.
+WebGL 2, and it **switches Qt's texture atlas off** with
+`QSG_ATLAS_SIZE_LIMIT=0` — the size above which Qt declines to atlas a
+texture, so zero keeps every texture out of it. Qt packs small textures into
+one atlas and uploads each as a sub-rectangle, which needs
+`GL_UNPACK_ROW_LENGTH` — absent from WebGL 1, where those uploads land as
+garbage. That was the corrupted Test icon. On WebGL 2 the uploads are still
+wrong here: icons came back as another texture's pixels and the progress ring
+appeared twice.
 
-Two things that look like fixes but are not: a **1x1** texture atlas divides by
-zero inside Qt's allocator and kills the instance on the next click (the UI
-keeps showing its last frame, so it looks like dead input), and Qt Quick's
-software renderer crashes at startup in Qt 5.15's wasm port.
+Worse, the bad upload wrote past its buffer. The heap was corrupted, the next
+`free()` trapped with *memory access out of bounds*, and from then on every
+call trapped — the screen kept its last picture and stopped answering, which
+is exactly what "it freezes after a few taps" looked like. Keeping textures
+out of the atlas fixes the garbage and the crash together. The page also
+watches for a trap now and restarts the screen rather than leaving it dead.
+
+Three things that look like fixes but are not: a **1x1** texture atlas divides
+by zero inside Qt's allocator and kills the instance on the next click; a
+**64x64** atlas looks like it keeps icons out, but anything under a quarter of
+it still goes in — the 8x14 chevrons came out as coloured noise and the heap
+crash stayed; and Qt Quick's software renderer crashes at startup in Qt 5.15's
+wasm port.
 
 Worth knowing for the machine build: Canvas is rasterised on the CPU on the
 i.MX6UL, so the rectangle version of that glyph would be cheaper there too — not

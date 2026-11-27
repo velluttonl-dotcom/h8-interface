@@ -269,12 +269,13 @@
     restartNow('Resizing — restarting the screen…');
   }
 
-  function restartNow(message) {
+  function restartNow(message, detail) {
     clearTimeout(restartTimer);
     status.style.display = 'grid';
     spinner.style.display = '';
     statusBig.textContent = message;
-    statusSmall.textContent = 'It has to restart to follow the new size. This takes a second.';
+    statusSmall.textContent = detail ||
+      'It has to restart to follow the new size. This takes a second.';
     restartTimer = setTimeout(function () {
       try {
         sessionStorage.setItem('h8tab', tabOld.getAttribute('aria-pressed') === 'true' ? 'old' : 'new');
@@ -284,6 +285,44 @@
       location.reload();
     }, 400);
   }
+  // A WebAssembly trap is fatal: once one call traps, every call after it
+  // traps too, so the screen keeps its last picture and stops answering --
+  // it looks frozen, with nothing on the page to say so. Catch the trap and
+  // bring the screen back. Two crashes inside a minute stop the cycle, so a
+  // build that cannot start never reloads for ever.
+  var CRASHED = /out of bounds|null function|unreachable|table index|RuntimeError/;
+  var crashHandled = false;
+  function crashRestart() {
+    if (crashHandled) return;
+    crashHandled = true;
+    var now = Date.now(), last = 0, n = 0;
+    try {
+      last = parseInt(sessionStorage.getItem('h8crashAt') || '0', 10) || 0;
+      n = parseInt(sessionStorage.getItem('h8crashN') || '0', 10) || 0;
+    } catch (e) { /* private window */ }
+    n = (now - last < 60000) ? n + 1 : 1;
+    try {
+      sessionStorage.setItem('h8crashAt', String(now));
+      sessionStorage.setItem('h8crashN', String(n));
+    } catch (e) { /* private window */ }
+    if (n > 2) {
+      status.style.display = 'grid';
+      spinner.style.display = 'none';
+      statusBig.textContent = 'The screen keeps stopping.';
+      statusSmall.textContent = 'Press Restart screen to try again.';
+      return;
+    }
+    restartNow('The screen stopped \u2014 restarting\u2026',
+               'It comes back in about a second; the shot you were on is not kept.');
+  }
+  window.addEventListener('error', function (e) {
+    if (started && e && CRASHED.test(String(e.message || ''))) crashRestart();
+  });
+  // half a minute of healthy running clears the count
+  setTimeout(function () {
+    try { sessionStorage.removeItem('h8crashN'); } catch (e) { /* private window */ }
+  }, 30000);
+
   window.addEventListener('resize', restartForGeometry);
   if (window.matchMedia) {
     // zoom changes fire here even when the window keeps its size

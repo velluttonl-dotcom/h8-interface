@@ -13,6 +13,7 @@
 #include <QMetaProperty>
 #include <QTranslator>
 #include <QDebug>
+#include <emscripten.h>
 
 int main(int argc, char *argv[])
 {
@@ -26,13 +27,18 @@ int main(int argc, char *argv[])
     // Two things that look like fixes are not: a 1x1 atlas divides by zero
     // inside Qt's allocator and kills the instance on the next click, and
     // Qt Quick's software renderer crashes at startup in Qt 5.15's wasm port.
-    // Even on WebGL 2 the shared texture atlas misplaces small textures here:
-    // an icon came back as another texture's pixels and the progress ring was
-    // duplicated beside itself. Qt only atlases textures smaller than a
-    // quarter of the atlas, so a small atlas keeps icons out of it. It must not
-    // be 1x1 — that divides by zero in Qt's allocator and kills the instance.
-    qputenv("QSG_ATLAS_WIDTH", "64");
-    qputenv("QSG_ATLAS_HEIGHT", "64");
+    //
+    // Shrinking the atlas to 64x64 was a third. It kept most icons out of the
+    // atlas, but anything under a quarter of it still went in -- the 8x14
+    // chevrons came out as coloured noise -- and the browser then died inside
+    // free() after a few taps: the bad upload was writing past its buffer and
+    // corrupting the heap, after which every call trapped and the screen froze.
+    //
+    // The atlas is left at its normal size and switched off instead:
+    // QSG_ATLAS_SIZE_LIMIT is the size above which Qt declines to atlas a
+    // texture, so 0 keeps every texture out of it. Each small image costs its
+    // own texture and draw call, which this interface can easily afford.
+    qputenv("QSG_ATLAS_SIZE_LIMIT", "0");
 
     QSurfaceFormat fmt = QSurfaceFormat::defaultFormat();
     fmt.setRenderableType(QSurfaceFormat::OpenGLES);
@@ -48,6 +54,15 @@ int main(int argc, char *argv[])
 
     QQmlApplicationEngine engine;
     engine.addImportPath("qrc:/qmlstubs");
+
+    // The Bluetooth scale is driven by a helper program that serves
+    // 127.0.0.1:8765. That exists on the machine, and when this build is
+    // served from localhost, but never on a web page: the browser refuses a
+    // loopback request from an https origin, so each poll turns into a blocked
+    // request and a console error, every three seconds, for ever. The QML is
+    // told where it is running and stops asking when there is nobody to ask.
+    const char *host = emscripten_run_script_string("location.hostname");
+    engine.rootContext()->setContextProperty("WebHost", QString::fromUtf8(host ? host : ""));
 
     // Build the mock view-models and expose them as context properties, the way
     // the firmware exposes the real C++ ones.

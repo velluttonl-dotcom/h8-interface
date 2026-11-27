@@ -74,18 +74,18 @@
      Bluetooth scale support and shot history. It runs in this browser, so you can try it without
      a machine.</p>
   <div class="cta">
-    <a class="btn" href="ui/">Try the interface</a>
-    <a class="btn ghost" href="demo/">Run the machine's own software</a>
+    <a class="btn" href="demo/">Run the interface</a>
+    <a class="btn ghost" href="ui/">Lightweight version</a>
     <a class="btn ghost" href="#changed">What changed</a>
   </div>
 </header>
 
 <section>
   <div class="note">
-    <p><strong>Two versions.</strong> <a href="ui/">Try the interface</a> is a light rebuild in plain
-       HTML — it opens instantly and runs smoothly on a phone. <a href="demo/">The machine's own
-       software</a> is the genuine article: the same QML the machine runs, compiled to WebAssembly.
-       It is a 25 MB download and asks a lot of a phone's graphics.</p>
+    <p><strong>Two versions.</strong> <a href="demo/">Run the interface</a> is the real thing: the
+       same QML the machine runs, compiled to WebAssembly. It is a 25 MB download, so give it a
+       moment on a slow connection. <a href="ui/">The lightweight version</a> is a rebuild of the
+       same screens in plain HTML for anyone who would rather not wait for that.</p>
   </div>
   <div class="note">
     <p><strong>The WebAssembly one is the real screen software, not a mock-up.</strong> The same QML the machine runs,
@@ -200,7 +200,10 @@
     <li>Canvas drawing is forced to paint immediately and to clear its buffer, and the small scale icon
       is drawn with rectangles instead of a canvas — in a browser those buffers arrive full of old
       memory, which showed as noise.</li>
-    <li>Textures are kept out of Qt's shared atlas, which misplaced small icons here.</li>
+    <li>Qt's shared texture atlas is switched off. Its uploads land wrong in a browser, which
+      showed as noise where an icon should be — and the bad write also corrupted the heap, which
+      is what made the screen freeze after a few taps. If the screen does stop, the page notices
+      and restarts it.</li>
     <li>The Bluetooth scale and saved history need a helper program that runs on the machine. Run the
       site locally and a stand-in provides both; on this website the scale reads as not connected.</li>
   </ul>

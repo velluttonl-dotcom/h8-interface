@@ -130,7 +130,10 @@ s = s[:start] + glyph + s[i + 1:]
 open(p, 'w', encoding='utf-8').write(s)
 print('  redrew the Scale glyph without a canvas')
 PY
-    #  4. Hot water, rinse and steam, which the harness mock left as stubs.
+    #  4. The scale helper only exists on the machine and on a local serve;
+    #     a web page cannot reach it, so the poll is tied to the page host.
+    python3 patch_scalehost.py
+    #  5. Hot water, rinse and steam, which the harness mock left as stubs.
     python3 patch_mocks.py
 fi
 
