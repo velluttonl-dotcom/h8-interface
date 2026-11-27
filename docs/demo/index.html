@@ -285,17 +285,27 @@
       location.reload();
     }, 400);
   }
-  // A WebAssembly trap is fatal: once one call traps, every call after it
-  // traps too, so the screen keeps its last picture and stops answering --
-  // it looks frozen, with nothing on the page to say so. Catch the trap and
-  // bring the screen back. Two crashes inside a minute stop the cycle, so a
-  // build that cannot start never reloads for ever.
+  // A WebAssembly trap kills the call it happens in. One on the way up is
+  // survivable -- this build throws one while it starts and then runs for
+  // hours -- but a trap that leaves the instance broken makes every call after
+  // it trap too, several a second, and the screen keeps its last picture and
+  // stops answering. It looks frozen, with nothing on the page to say so. So
+  // a burst is the signal, not a single trap: four inside four seconds means
+  // the interface is gone, and the screen is brought back. Two restarts inside
+  // a minute stop the cycle, so a build that cannot run never reloads forever.
   var CRASHED = /out of bounds|null function|unreachable|table index|RuntimeError/;
+  var trapsSeen = [];
   var crashHandled = false;
-  function crashRestart() {
+
+  function noteTrap() {
     if (crashHandled) return;
+    var now = Date.now();
+    trapsSeen.push(now);
+    while (trapsSeen.length && now - trapsSeen[0] > 4000) trapsSeen.shift();
+    if (trapsSeen.length < 4) return;
     crashHandled = true;
-    var now = Date.now(), last = 0, n = 0;
+
+    var last = 0, n = 0;
     try {
       last = parseInt(sessionStorage.getItem('h8crashAt') || '0', 10) || 0;
       n = parseInt(sessionStorage.getItem('h8crashN') || '0', 10) || 0;
@@ -305,6 +315,7 @@
       sessionStorage.setItem('h8crashAt', String(now));
       sessionStorage.setItem('h8crashN', String(n));
     } catch (e) { /* private window */ }
+
     if (n > 2) {
       status.style.display = 'grid';
       spinner.style.display = 'none';
@@ -315,8 +326,9 @@
     restartNow('The screen stopped \u2014 restarting\u2026',
                'It comes back in about a second; the shot you were on is not kept.');
   }
+
   window.addEventListener('error', function (e) {
-    if (started && e && CRASHED.test(String(e.message || ''))) crashRestart();
+    if (started && e && CRASHED.test(String(e.message || ''))) noteTrap();
   });
   // half a minute of healthy running clears the count
   setTimeout(function () {
